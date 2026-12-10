@@ -1,520 +1,273 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CrispTrade - Trading Simulator</title>
-<style>
-:root{--xanh:#f0b90b;--mua:#0ecb81;--ban:#f6465d;--nenden:#0b0e11;--nenkhoi:#161a1e;--nennhat:#1e2329;--chu:#eaecef;--phu:#848e9c;--duongvien:#2b3139}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Inter,"SF Pro Text",-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1100px 500px at 85% -10%,rgba(240,185,11,.09),transparent),radial-gradient(900px 500px at -10% 110%,rgba(14,203,129,.06),transparent),var(--nenden);color:var(--chu);min-height:100vh;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-button,input,select{font-family:inherit}
-.hidden{display:none!important}
-.sim-banner{background:#2a2110;color:#f0b90b;border-bottom:1px solid #4a3a12;text-align:center;font-size:12px;font-weight:600;padding:7px 90px 7px 12px}
-.lang{position:fixed;top:4px;right:10px;z-index:900;display:flex;gap:4px}
-.lang button{border:1px solid var(--duongvien);background:var(--nennhat);color:var(--phu);border-radius:5px;padding:2px 9px;font-size:12px;font-weight:700;cursor:pointer}
-.lang button.on{background:var(--xanh);color:#181a20;border-color:var(--xanh)}
-.auth-box{max-width:410px;margin:64px auto;padding:34px;background:var(--nenkhoi);border-radius:16px;border:1px solid var(--duongvien);box-shadow:0 24px 70px rgba(0,0,0,.55)}
-.logo{text-align:center;font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--xanh);margin-bottom:6px}
-.logo::before{content:'◆ ';font-size:.62em;vertical-align:.18em}
-.subtitle{text-align:center;color:var(--phu);margin-bottom:26px}
-h2{text-align:center;margin-bottom:22px;font-size:22px}
-h3{margin-bottom:14px;font-size:16px;font-weight:700}
-label{display:block;margin-bottom:6px;color:var(--phu);font-size:13px}
-input,select{width:100%;padding:12px 14px;margin-bottom:16px;background:var(--nennhat);border:1px solid var(--duongvien);border-radius:8px;color:var(--chu);font-size:15px}
-input:focus,select:focus{outline:none;border-color:var(--xanh);box-shadow:0 0 0 3px rgba(240,185,11,.15)}
-input:disabled{opacity:.6}
-.btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}
-.btn-primary{background:var(--xanh);color:#181a20}.btn-primary:hover{background:#f8d12f}
-.btn-link{background:transparent;color:var(--xanh);border:none;margin-top:16px;font-size:14px;cursor:pointer}
-.btn-link:hover{text-decoration:underline}
-.message{margin-top:16px;padding:10px;border-radius:8px;text-align:center;font-size:14px}
-.message:empty{display:none}
-.message.success{background:rgba(14,203,129,.12);color:var(--mua)}
-.message.error{background:rgba(246,70,93,.12);color:var(--ban)}
-header{position:sticky;top:0;z-index:50;background:rgba(22,26,30,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--duongvien);padding:12px 0}
-.header-inner{max-width:1240px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.wallet{background:var(--nennhat);border:1px solid var(--duongvien);padding:8px 16px;border-radius:10px}
-.wallet-label{font-size:11px;color:var(--phu)}.wallet-balance{font-size:18px;font-weight:700;color:var(--xanh)}
-.badge{background:var(--xanh);color:#181a20;font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;margin-left:6px}
-.wallet-note{display:block;opacity:.75;font-size:11px;margin-top:2px;color:var(--phu)}
-.ticker{display:flex;gap:30px;overflow-x:auto;white-space:nowrap;padding:9px 20px;background:#0f1215;border-bottom:1px solid var(--duongvien);font-size:12px;color:var(--phu);scrollbar-width:none}
-.ticker::-webkit-scrollbar{display:none}
-.ticker b{font-weight:700;margin:0 4px}.ticker em{font-style:normal}
-.tabs{max-width:1240px;margin:16px auto 18px;padding:0 20px;display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--phu);padding:10px 14px;cursor:pointer;font-size:14px;font-weight:600}
-.tabs button:hover{color:var(--chu)}
-.tabs button.on{color:var(--xanh);border-bottom-color:var(--xanh)}
-.container{max-width:1240px;margin:0 auto;padding:0 20px 40px}
-.up{color:var(--mua)}.down{color:var(--ban)}
-.market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px}
-.market-card{background:var(--nenkhoi);border:1px solid var(--duongvien);border-radius:12px;padding:14px 16px;cursor:pointer;transition:.15s}
-.market-card:hover{border-color:var(--xanh);transform:translateY(-1px)}
-.mname{font-size:13px;color:var(--phu);font-weight:600}
-.price{font-size:22px;font-weight:700;margin:6px 0 4px}
-.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
-.chip.up{background:rgba(14,203,129,.13)}.chip.down{background:rgba(246,70,93,.13)}
-.market-card svg{width:100%;height:30px;display:block;margin-top:6px}
-.trade-box{background:var(--nenkhoi);border-radius:12px;padding:18px;border:1px solid var(--duongvien);margin-bottom:20px;overflow-x:auto}
-.trade-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.trade-row .trade-box{margin-bottom:0}
-.btn-mua{background:var(--mua);color:#fff;margin-top:6px}.btn-mua:hover{background:#0bb673}
-.btn-ban{background:var(--ban);color:#fff;margin-top:6px}.btn-ban:hover{background:#e03a50}
-#tab-trade{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:20px;align-items:start}
-#tab-trade>*{grid-column:1/-1}
-#tab-trade>.chartbox{grid-column:1;grid-row:3}
-#tab-trade>.trade-row{grid-column:2;grid-row:3;grid-template-columns:1fr}
-@media(max-width:960px){#tab-trade{display:block}.trade-row{grid-template-columns:1fr;margin-bottom:20px}}
-@media(max-width:600px){.trade-row{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse;min-width:480px}
-th,td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--duongvien);font-size:14px}
-th{color:var(--phu);font-size:12px;font-weight:500}
-tbody tr:hover{background:var(--nennhat)}
-.tag-mua{color:var(--mua);font-weight:700}.tag-ban{color:var(--ban);font-weight:700}
-.logout{background:transparent;border:1px solid var(--duongvien);color:var(--chu);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
-.logout:hover{border-color:var(--xanh);color:var(--xanh)}
-.toast{position:fixed;top:48px;right:20px;padding:13px 20px;border-radius:10px;color:#fff;font-weight:600;z-index:1000;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.toast.success{background:#0bb673}.toast.error{background:#e03a50}
-.note{color:var(--phu);font-size:12px;text-align:center;margin-top:10px}
-.chart-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.chart-head select{width:auto;min-width:170px;margin:0}
-.chart-head .cp{font-size:26px;font-weight:800}
-#chart{width:100%;height:360px;display:block;margin-top:14px}
-.bar{height:8px;background:var(--nennhat);border-radius:4px;overflow:hidden;margin:6px 0 14px}
-.bar div{height:100%;background:var(--xanh)}
-details{margin-bottom:10px;border-bottom:1px solid var(--duongvien);padding-bottom:10px}
-summary{cursor:pointer;font-weight:600}
-details p{color:var(--phu);margin-top:8px;font-size:14px;line-height:1.55}
-.quick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2439a5">
+  <title>Demo thành viên VIP</title>
+  <style>
+    :root{--blue:#293dbb;--green:#118b39;--orange:#f07816;--bg:#f5f6fb;--text:#202435;--muted:#778095;--card:#fff;--line:#e8eaf1;--shadow:0 8px 24px rgba(31,43,90,.08)}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:480px;min-height:100vh;margin:0 auto;background:#fff;position:relative;padding-bottom:86px;box-shadow:0 0 35px #19224a12}
+    .page{display:none;min-height:100vh;padding-bottom:95px;background:#f8f9fd}
+    .page.active{display:block}
+    .top{padding:20px 17px 25px;color:#fff;background:linear-gradient(135deg,#344acb,#202f8e);border-radius:0 0 24px 24px}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-size:18px;font-weight:800;letter-spacing:.4px}
+    .demo-tag{font-size:10px;background:#ffffff25;border:1px solid #ffffff55;padding:6px 9px;border-radius:30px}
+    .welcome{margin-top:25px;font-size:14px;opacity:.9}
+    .balance{font-size:28px;font-weight:800;margin-top:7px}
+    .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:22px}
+    .quick button{border:0;border-radius:14px;background:#ffffffed;color:#25378f;padding:12px 3px 10px;font-size:12px;font-weight:700;min-height:79px}
+    .quick .ico{display:block;font-size:25px;margin-bottom:7px}
+    .content{padding:20px 15px}
+    .section-title{font-size:18px;font-weight:800;margin:2px 0 5px}
+    .sub{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 17px}
+    .notice{background:#fff7e8;border:1px solid #ffe1ac;color:#8c5912;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.5;margin-bottom:17px}
+    .vip-list{display:grid;gap:12px}
+    .vip{border-radius:17px;color:white;padding:17px;min-height:125px;display:flex;align-items:center;gap:12px;position:relative;box-shadow:var(--shadow)}
+    .vip:nth-child(1){background:linear-gradient(120deg,#617bc2,#2b407f)}
+    .vip:nth-child(2){background:linear-gradient(120deg,#888dd4,#5d62a6)}
+    .vip:nth-child(3){background:linear-gradient(120deg,#ff8c39,#df4e12)}
+    .vip:nth-child(4){background:linear-gradient(120deg,#25aaa0,#087a73)}
+    .vip:nth-child(5){background:linear-gradient(120deg,#a76ad6,#663a9a)}
+    .vip:nth-child(6){background:linear-gradient(120deg,#d6a43d,#95610b)}
+    .vip-icon{font-size:43px;width:58px;text-align:center;flex:none}
+    .vip-info{min-width:0;padding-right:55px}
+    .vip-info h3{font-size:18px;font-weight:700;margin:0 0 8px}
+    .vip-info p{font-size:12px;margin:4px 0;line-height:1.4;opacity:.96}
+    .vip-action{position:absolute;right:13px;top:15px;background:#ffffff24;border:1px solid #ffffff66;color:#fff;border-radius:20px;padding:7px 9px;font-size:11px}
+    .header{padding:17px 18px;background:var(--green);color:white;font-weight:800;font-size:17px;display:flex;gap:12px;align-items:center}
+    .back{border:0;background:transparent;color:white;font-size:25px;padding:0 4px}
+    .panel{margin:16px;background:#fff;border-radius:17px;padding:18px;box-shadow:var(--shadow)}
+    .wallet-amount{font-size:27px;color:#e04436;font-weight:800;margin-top:7px}
+    .muted{color:var(--muted);font-size:12px}
+    .field-label{display:block;font-size:13px;font-weight:700;margin:18px 0 8px}
+    input,select{width:100%;border:1px solid #dce0e9;border-radius:10px;padding:13px;background:#fff;outline:none}
+    input:focus,select:focus{border-color:#6478dc;box-shadow:0 0 0 3px #6478dc18}
+    .amount-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:11px}
+    .amount-grid button{background:#fff;border:1px solid #dce0e9;border-radius:9px;padding:12px;font-weight:700;color:#3f4b6b}
+    .amount-grid button.selected{border:2px solid var(--orange);color:var(--orange);padding:11px}
+    .primary{width:100%;border:0;background:linear-gradient(90deg,#f7a43d,#e56a12);color:white;border-radius:11px;padding:14px;font-weight:800;margin-top:20px}
+    .green-btn{background:var(--green)}
+    .message{font-size:12px;color:#a65b10;line-height:1.5;margin-top:12px;min-height:16px}
+    .task-hero{margin:16px;border-radius:18px;padding:23px 20px;color:#fff;background:linear-gradient(135deg,#65b76b,#078c3a);box-shadow:var(--shadow)}
+    .task-hero h1{font-size:31px;margin:0 0 10px}
+    .task-hero p{font-size:13px;line-height:1.5;margin:0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center;margin-top:36px}
+    .stats strong{display:block;font-size:26px;margin-bottom:6px}
+    .stats span{font-size:11px;line-height:1.4}
+    .details{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin:0 16px;background:white;border-radius:15px;padding:17px;box-shadow:var(--shadow)}
+    .details strong{display:block;font-size:17px;margin-bottom:5px}
+    .details span{font-size:11px;color:var(--muted)}
+    .item{padding:15px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .item:last-child{border-bottom:0}
+    .item strong{font-size:13px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+    .status{font-size:10px;border-radius:20px;background:#e9f7ee;color:#168145;padding:6px 9px;white-space:nowrap}
+    .profile-head{background:linear-gradient(120deg,#3567b3,#16458f);padding:25px 18px;color:white}
+    .profile-head strong{font-size:24px}.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px}
+    .profile-link{border:0;text-align:left;background:#fff;border-radius:12px;padding:17px 13px;box-shadow:var(--shadow);font-weight:700;color:#34416a;font-size:13px}
+    .profile-link span{display:block;font-size:22px;margin-bottom:9px}
+    .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:76px;background:#118b39;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;color:white;z-index:10;box-shadow:0 -5px 18px #00000012}
+    .nav-btn{border:0;background:none;color:#e4f5e8;font-size:10px;font-weight:700;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+    .nav-btn span{font-size:23px}.nav-btn.active{color:#fff;background:#ffffff18}
+    .admin-top{background:#171e36;color:#fff;padding:22px 18px}
+    .admin-top h1{font-size:21px;margin:0 0 5px}.admin-top p{font-size:12px;color:#c5cbe0;margin:0}
+    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px}
+    .metric{background:#fff;border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+    .metric span{font-size:11px;color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:8px}
+    .admin-table{margin:15px;background:white;border-radius:14px;padding:15px;box-shadow:var(--shadow);overflow:hidden}
+    .admin-table h3{font-size:15px;margin:0 0 8px}
+    .admin-table .item{font-size:12px}
+    .admin-nav{display:flex;gap:8px;padding:14px 15px 0;flex-wrap:wrap}
+    .admin-nav button{border:1px solid #dce0e9;border-radius:20px;background:#fff;padding:8px 12px;font-size:11px}
+    .admin-nav button.active{background:#273aa2;color:#fff;border-color:#273aa2}
+    .footer-note{text-align:center;color:#9aa1b2;font-size:10px;padding:18px}
+    @media(min-width:700px){body{padding:22px 0}.app{border-radius:22px;overflow:hidden;min-height:calc(100vh - 44px)}.bottom{bottom:22px;border-radius:0 0 22px 22px}}
+  </style>
 </head>
 <body>
-<div class="lang"><button id="btnVi" onclick="setLang('vi')">VI</button><button id="btnEn" onclick="setLang('en')">EN</button></div>
-<div class="sim-banner" data-i="banner"></div>
-
-<div id="authPage">
-  <div id="loginBox" class="auth-box">
-    <div class="logo">CrispTrade</div>
-    <div class="subtitle" data-i="tagline"></div>
-    <h2 data-i="login"></h2>
-    <label data-i="email"></label>
-    <input type="email" id="loginEmail" placeholder="email@gmail.com">
-    <label data-i="password"></label>
-    <input type="password" id="loginPass" data-p="phPass">
-    <button class="btn btn-primary" onclick="dangNhap()" data-i="login"></button>
-    <div class="message" id="loginMsg"></div>
-    <div style="text-align:center"><button class="btn-link" onclick="hienDangKy()" data-i="toRegister"></button></div>
-  </div>
-  <div id="registerBox" class="auth-box hidden">
-    <div class="logo">CrispTrade</div>
-    <div class="subtitle" data-i="newAcc"></div>
-    <h2 data-i="register"></h2>
-    <label data-i="fullName"></label>
-    <input type="text" id="regName" placeholder="Nguyen Van A">
-    <label data-i="email"></label>
-    <input type="email" id="regEmail" placeholder="email@gmail.com">
-    <label data-i="passMin"></label>
-    <input type="password" id="regPass" data-p="phPass">
-    <label data-i="passAgain"></label>
-    <input type="password" id="regPass2" data-p="phPass2">
-    <button class="btn btn-primary" onclick="dangKy()" data-i="createAcc"></button>
-    <div class="message" id="regMsg"></div>
-    <div style="text-align:center"><button class="btn-link" onclick="hienDangNhap()" data-i="toLogin"></button></div>
-  </div>
-</div>
-
-<div id="mainPage" class="hidden">
-  <header>
-    <div class="header-inner">
-      <div class="logo" style="margin:0">CrispTrade</div>
-      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
-        <div class="wallet"><div class="wallet-label"><span data-i="balance"></span><span class="badge" data-i="badge"></span></div><div class="wallet-balance" id="soDu">$10,000.00</div><small class="wallet-note" data-i="balNote"></small></div>
-        <div style="text-align:right"><div id="tenNguoiDung">--</div><div style="font-size:12px;color:var(--phu)" id="emailNguoiDung">--</div></div>
-        <button class="logout" onclick="datLaiTaiKhoan()" data-i="reset"></button>
-        <button class="logout" onclick="dangXuat()" data-i="logout"></button>
-      </div>
-    </div>
-  </header>
-  <div class="ticker" id="ticker"></div>
-  <div class="tabs">
-    <button data-tab="trade" onclick="showTab('trade')" data-i="tabTrade"></button>
-    <button data-tab="portfolio" onclick="showTab('portfolio')" data-i="tabPort"></button>
-    <button data-tab="topup" onclick="showTab('topup')" data-i="tabTopup"></button>
-    <button data-tab="profile" onclick="showTab('profile')" data-i="tabProfile"></button>
-    <button data-tab="help" onclick="showTab('help')" data-i="tabHelp"></button>
-  </div>
-  <div class="container" id="tab-trade">
-    <h3 data-i="market"></h3>
-    <div class="market-grid" id="marketList"></div>
-
-    <div class="trade-box chartbox">
-      <div class="chart-head">
-        <h3 style="margin:0" data-i="chartTitle"></h3>
-        <select id="chartCap" onchange="veBieuDo()"></select>
-        <div><span class="cp" id="chartGia">--</span> <span id="chartPct"></span></div>
-      </div>
-      <canvas id="chart"></canvas>
-    </div>
-
-    <div class="trade-row">
-      <div class="trade-box">
-        <h3 style="color:var(--mua)" data-i="buyTitle"></h3>
-        <label data-i="pair"></label>
-        <select id="muaCap" onchange="capNhatGia()"></select>
-        <label><span data-i="price"></span>: <span id="giaMua">--</span></label>
-        <label data-i="lot"></label>
-        <input type="number" id="muaLot" step="0.01" min="0.01" value="0.1">
-        <label><span data-i="orderValue"></span>: <span id="tongMua">--</span></label>
-        <button class="btn btn-mua" onclick="datLenh('mua')" data-i="buyNow"></button>
-      </div>
-      <div class="trade-box">
-        <h3 style="color:var(--ban)" data-i="sellTitle"></h3>
-        <label data-i="pair"></label>
-        <select id="banCap" onchange="capNhatGia()"></select>
-        <label><span data-i="price"></span>: <span id="giaBan">--</span></label>
-        <label data-i="lot"></label>
-        <input type="number" id="banLot" step="0.01" min="0.01" value="0.1">
-        <label><span data-i="orderValue"></span>: <span id="tongBan">--</span></label>
-        <button class="btn btn-ban" onclick="datLenh('ban')" data-i="sellNow"></button>
-      </div>
-    </div>
-
-    <div class="trade-box">
-      <h3 data-i="positions"></h3>
-      <table>
-        <thead><tr><th data-i="pair"></th><th data-i="lotShort"></th><th data-i="avgCost"></th><th data-i="current"></th><th data-i="unrealized"></th></tr></thead>
-        <tbody id="viTheBody"></tbody>
-      </table>
-    </div>
-
-    <div class="trade-box">
-      <h3 data-i="history"></h3>
-      <table>
-        <thead><tr><th data-i="time"></th><th data-i="pair"></th><th data-i="type"></th><th data-i="price"></th><th data-i="lotShort"></th><th data-i="pnl"></th></tr></thead>
-        <tbody id="lichSuBody"></tbody>
-      </table>
-    </div>
-    <div class="note" data-i="footNote"></div>
-  </div>
-
-  <div class="container hidden" id="tab-portfolio">
-    <h3 data-i="portTitle"></h3>
-    <div class="market-grid" id="portStats"></div>
-    <div class="trade-box"><h3 data-i="alloc"></h3><div id="allocList"></div></div>
-  </div>
-
-  <div class="container hidden" id="tab-topup">
-    <div class="trade-box">
-      <h3 data-i="topupTitle"></h3>
-      <p style="color:var(--phu);font-size:14px;margin-bottom:15px;line-height:1.5" data-i="topupNote"></p>
+<div class="app">
+  <!-- TRANG CHỦ -->
+  <section class="page active" id="home">
+    <div class="top">
+      <div class="topline"><div class="brand">◆ MEMBER CENTER</div><div class="demo-tag">BẢN DEMO</div></div>
+      <div class="welcome">Xin chào, thành viên</div>
+      <div class="balance" id="homeBalance">0 VNĐ</div>
       <div class="quick">
-        <button class="logout" onclick="napTien(1000)">+$1,000</button>
-        <button class="logout" onclick="napTien(5000)">+$5,000</button>
-        <button class="logout" onclick="napTien(10000)">+$10,000</button>
+        <button onclick="showPage('wallet')"><span class="ico">💳</span>Ví demo</button>
+        <button onclick="showPage('wallet')"><span class="ico">➕</span>Tạo yêu cầu</button>
+        <button onclick="showPage('history')"><span class="ico">📋</span>Lịch sử</button>
+        <button onclick="showPage('profile')"><span class="ico">👤</span>Cá nhân</button>
       </div>
-      <label data-i="amount"></label>
-      <input type="number" id="napAmt" min="1" max="100000" value="1000">
-      <button class="btn btn-primary" onclick="napTien()" data-i="addVirtual"></button>
     </div>
-  </div>
+    <div class="content">
+      <div class="notice"><strong>Chế độ minh họa:</strong> Các cấp thành viên, số tiền và phần thưởng dưới đây chỉ là dữ liệu mẫu. Không nạp tiền hoặc chuyển tiền vào website này.</div>
+      <div class="section-title">Các cấp thành viên</div>
+      <p class="sub">Chọn một thẻ để xem màn hình nhiệm vụ mô phỏng.</p>
+      <div class="vip-list" id="vipList"></div>
+      <div class="footer-note">Website giao diện demo · Không có giao dịch thật</div>
+    </div>
+  </section>
 
-  <div class="container hidden" id="tab-profile">
-    <div class="trade-box">
-      <h3 data-i="profileTitle"></h3>
-      <label data-i="fullName"></label>
-      <input type="text" id="profName">
-      <label data-i="email"></label>
-      <input type="email" id="profEmail" disabled>
-      <button class="btn btn-primary" onclick="luuTen()" data-i="save"></button>
+  <!-- NHIỆM VỤ -->
+  <section class="page" id="task">
+    <div class="header"><button class="back" onclick="showPage('home')">‹</button>NHIỆM VỤ THÀNH VIÊN</div>
+    <div class="panel"><div class="muted">Quỹ tài khoản (dữ liệu mẫu)</div><div class="wallet-amount" id="taskBalance">0 VNĐ</div></div>
+    <div class="task-hero">
+      <h1 id="taskTitle">VIP 1</h1>
+      <p id="taskDescription">Phần thưởng mô phỏng · Nhiệm vụ mẫu trong ngày</p>
+      <div class="stats"><div><strong id="completed">00</strong><span>Hoàn tất<br>trong ngày</span></div><div><strong id="total">15</strong><span>Tổng nhiệm vụ</span></div><div><strong id="pending">15</strong><span>Còn lại</span></div></div>
     </div>
-    <div class="trade-box">
-      <h3 data-i="changePass"></h3>
-      <label data-i="oldPass"></label>
-      <input type="password" id="oldPass">
-      <label data-i="newPass"></label>
-      <input type="password" id="newPass">
-      <button class="btn btn-primary" onclick="doiMatKhau()" data-i="changeBtn"></button>
-    </div>
-  </div>
+    <div class="details"><div><strong>0 VNĐ</strong><span>Thưởng demo</span></div><div><strong>0 VNĐ</strong><span>Khoản tạm giữ demo</span></div><div><strong id="orderCount">15</strong><span>Số nhiệm vụ</span></div><div><strong>0 VNĐ</strong><span>Số dư demo</span></div></div>
+    <div class="content"><button class="primary green-btn" onclick="demoMessage('Đây chỉ là màn hình nhiệm vụ minh họa. Chưa có hệ thống đơn hàng thật.')">XEM NHIỆM VỤ DEMO</button><div class="message" id="taskMessage"></div></div>
+  </section>
 
-  <div class="container hidden" id="tab-help">
-    <div class="trade-box">
-      <h3 data-i="helpTitle"></h3>
-      <details><summary data-i="q1"></summary><p data-i="a1"></p></details>
-      <details><summary data-i="q2"></summary><p data-i="a2"></p></details>
-      <details><summary data-i="q3"></summary><p data-i="a3"></p></details>
-      <details><summary data-i="q4"></summary><p data-i="a4"></p></details>
-      <details><summary data-i="q5"></summary><p data-i="a5"></p></details>
-      <div class="note" data-i="helpNote"></div>
+  <!-- VÍ DEMO -->
+  <section class="page" id="wallet">
+    <div class="header"><button class="back" onclick="showPage('home')">‹</button>THÔNG TIN VÍ DEMO</div>
+    <div class="panel"><div class="muted">SỐ DƯ MẪU</div><div class="wallet-amount" id="walletBalance">0 VNĐ</div><p class="sub" style="margin:8px 0 0">Số dư chỉ để minh họa giao diện, không đại diện tiền thật.</p></div>
+    <div class="panel">
+      <div class="section-title">Tạo yêu cầu mô phỏng</div>
+      <label class="field-label" for="amount">Số tiền hiển thị (VNĐ)</label>
+      <input id="amount" inputmode="numeric" placeholder="Nhập số tiền mẫu">
+      <div class="amount-grid" id="presets"></div>
+      <button class="primary" onclick="createDemoRequest()">TẠO YÊU CẦU DEMO</button>
+      <div class="message" id="walletMessage"></div>
+      <div class="notice" style="margin:14px 0 0">Không nhập số tài khoản, mật khẩu, mã OTP hoặc thông tin thẻ. Nút này chỉ thêm một dòng dữ liệu demo vào lịch sử trên trình duyệt.</div>
     </div>
-  </div>
+  </section>
+
+  <!-- LỊCH SỬ -->
+  <section class="page" id="history">
+    <div class="header"><button class="back" onclick="showPage('home')">‹</button>LỊCH SỬ DEMO</div>
+    <div class="panel"><div class="section-title">Yêu cầu gần đây</div><div id="historyList"><p class="sub">Chưa có yêu cầu demo nào.</p></div></div>
+  </section>
+
+  <!-- CÁ NHÂN -->
+  <section class="page" id="profile">
+    <div class="profile-head"><div class="muted" style="color:#d8e2ff">TÀI KHOẢN DEMO</div><strong>Thành viên mẫu</strong><p style="font-size:12px;margin-bottom:0">Cấp độ hiện tại: VIP 2 (minh họa)</p></div>
+    <div class="profile-grid">
+      <button class="profile-link" onclick="showPage('wallet')"><span>💳</span>Ví demo</button>
+      <button class="profile-link" onclick="showPage('history')"><span>🧾</span>Lịch sử demo</button>
+      <button class="profile-link" onclick="demoMessage('Đây là mục thông tin minh họa, chưa kết nối dữ liệu cá nhân.')"><span>👤</span>Thông tin tài khoản</button>
+      <button class="profile-link" onclick="demoMessage('Mã giới thiệu mẫu: DEMO-0001')"><span>🔑</span>Mã giới thiệu demo</button>
+      <button class="profile-link" onclick="showPage('admin')"><span>🛠️</span>Khu vực quản trị demo</button>
+      <button class="profile-link" onclick="demoMessage('Đây là bản demo độc lập, chưa có hỗ trợ trực tuyến.')"><span>☎️</span>Trợ giúp</button>
+    </div>
+    <div class="content"><div class="notice">Không có đăng nhập thật, không thu thập thông tin định danh và không kết nối ngân hàng.</div></div>
+  </section>
+
+  <!-- QUẢN TRỊ DEMO -->
+  <section class="page" id="admin">
+    <div class="admin-top"><div class="topline"><h1>ADMIN DASHBOARD</h1><span class="demo-tag">DEMO ONLY</span></div><p>Bảng điều khiển minh họa · Dữ liệu giả lập trên trang</p></div>
+    <div class="admin-nav"><button class="active" onclick="adminTab(this,'overview')">Tổng quan</button><button onclick="adminTab(this,'members')">Thành viên</button><button onclick="adminTab(this,'requests')">Yêu cầu demo</button></div>
+    <div id="admin-overview">
+      <div class="admin-grid"><div class="metric"><span>Thành viên mẫu</span><strong>128</strong></div><div class="metric"><span>Nhiệm vụ demo</span><strong>64</strong></div><div class="metric"><span>Yêu cầu demo</span><strong id="adminRequestCount">0</strong></div><div class="metric"><span>Giao dịch thật</span><strong>0</strong></div></div>
+      <div class="admin-table"><h3>Hoạt động gần đây</h3><div class="item"><div><strong>Tài khoản DEMO-001</strong><small>Đăng nhập mô phỏng</small></div><span class="status">Mẫu</span></div><div class="item"><div><strong>Tài khoản DEMO-002</strong><small>Hoàn thành nhiệm vụ mẫu</small></div><span class="status">Mẫu</span></div></div>
+    </div>
+    <div id="admin-members" style="display:none"><div class="admin-table"><h3>Danh sách thành viên mẫu</h3><div class="item"><div><strong>DEMO-001 · Nguyễn An</strong><small>Cấp độ VIP 1</small></div><span class="status">Demo</span></div><div class="item"><div><strong>DEMO-002 · Trần Bình</strong><small>Cấp độ VIP 2</small></div><span class="status">Demo</span></div><div class="item"><div><strong>DEMO-003 · Lê Minh</strong><small>Cấp độ VIP 3</small></div><span class="status">Demo</span></div></div></div>
+    <div id="admin-requests" style="display:none"><div class="admin-table"><h3>Yêu cầu do bạn tạo trên trình duyệt</h3><div id="adminRequestList"><p class="sub">Chưa có dữ liệu.</p></div></div></div>
+    <div class="content"><button class="primary green-btn" onclick="showPage('home')">QUAY LẠI TRANG KHÁCH HÀNG</button><div class="notice" style="margin-top:13px">Admin này chỉ trình bày giao diện. Không có quyền quản lý người dùng thật, duyệt/rút tiền hoặc thay đổi số dư.</div></div>
+  </section>
+
+  <nav class="bottom" id="bottomNav">
+    <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span>⌂</span>TRANG CHỦ</button>
+    <button class="nav-btn" data-page="history" onclick="showPage('history')"><span>▤</span>LỊCH SỬ</button>
+    <button class="nav-btn" data-page="task" onclick="showPage('task')"><span>✓</span>NHIỆM VỤ</button>
+    <button class="nav-btn" data-page="wallet" onclick="showPage('wallet')"><span>▣</span>VÍ DEMO</button>
+    <button class="nav-btn" data-page="profile" onclick="showPage('profile')"><span>♙</span>CÁ NHÂN</button>
+  </nav>
 </div>
-
 <script>
-const TXT = {
-vi:{badge:'DEMO',balNote:'💡 Tiền demo để luyện tập, không phải tiền thật',tabTrade:'Giao dịch',tabPort:'Danh mục',tabTopup:'Nạp tiền demo',tabProfile:'Cá nhân',tabHelp:'Trợ giúp',portTitle:'📁 Danh Mục & Hiệu Suất',equity:'Tổng tài sản',cash:'Tiền mặt (ảo)',posVal:'Giá trị vị thế',realized:'Lãi/Lỗ đã chốt',netPnl:'Lãi/Lỗ tổng',tradesN:'Số lệnh',winRate:'Tỷ lệ lệnh bán có lãi',alloc:'Phân bổ danh mục',noAlloc:'Chưa có vị thế để phân bổ',topupTitle:'🪙 Nạp Tiền (Demo)',topupNote:'Chỉ là cộng tiền ảo vào tài khoản mô phỏng để luyện tập. Không có chuyển khoản, thẻ hay ngân hàng thật, và số tiền này không thể rút.',amount:'Số tiền (USD, demo)',addVirtual:'💰 Nạp tiền',topupDone:'Đã nạp',eAmount:'⚠️ Nhập số từ $1 đến $100,000',eCap:'⚠️ Số dư ảo tối đa là $1,000,000',profileTitle:'👤 Thông Tin Cá Nhân',save:'Lưu',saved:'Đã lưu tên',eName:'⚠️ Tên không được để trống',changePass:'🔒 Đổi Mật Khẩu',oldPass:'Mật khẩu hiện tại',newPass:'Mật khẩu mới (tối thiểu 6 ký tự)',changeBtn:'Đổi mật khẩu',passChanged:'Đã đổi mật khẩu',eOld:'⚠️ Mật khẩu hiện tại không đúng',helpTitle:'❓ Trợ Giúp & Câu Hỏi Thường Gặp',q1:'Đây có phải sàn giao dịch thật không?',a1:'Không. CrispTrade là ứng dụng mô phỏng để luyện tập. Giá được tạo ngẫu nhiên và số dư là tiền ảo, không có giá trị thực.',q2:'Tôi có thể nạp hoặc rút tiền thật không?',a2:'Không. Ứng dụng không nhận hay chi trả tiền thật. Hãy cảnh giác với bất kỳ trang nào yêu cầu bạn chuyển tiền thật để "kích hoạt" hoặc "rút" lợi nhuận.',q3:'Giá trị lệnh được tính thế nào?',a3:'Giá trị lệnh = giá × lượng (lot) × hệ số mô phỏng (USD/JPY và vàng: 10; EUR/USD và GBP/USD: 1.000). Phí ảo 0,1% mỗi lệnh.',q4:'Dữ liệu của tôi lưu ở đâu?',a4:'Chỉ trong trình duyệt của bạn (localStorage), không gửi đến máy chủ nào. Xóa dữ liệu trình duyệt sẽ mất tài khoản.',q5:'Làm sao để bắt đầu lại?',a5:'Bấm "Đặt lại" ở thanh trên để đưa số dư về $10,000 và xóa lịch sử.',helpNote:'Ứng dụng giả lập này không có nhân viên hỗ trợ trực tiếp và không phải lời khuyên đầu tư.',banner:'⚠️ ỨNG DỤNG MÔ PHỎNG – Số dư là tiền ảo, giá là ngẫu nhiên, không dùng tiền thật',tagline:'Giả lập giao dịch tài chính',login:'Đăng Nhập',register:'Đăng Ký',email:'Email',password:'Mật khẩu',phPass:'Nhập mật khẩu',phPass2:'Nhập lại mật khẩu',toRegister:'Chưa có tài khoản? Đăng ký ngay',toLogin:'Đã có tài khoản? Đăng nhập',newAcc:'Tạo tài khoản mới',fullName:'Họ và Tên',passMin:'Mật khẩu (tối thiểu 6 ký tự)',passAgain:'Nhập lại mật khẩu',createAcc:'Tạo Tài Khoản',balance:'💰 Số dư tài khoản',reset:'Đặt lại',logout:'Thoát',market:'📈 Thị Trường (giá mô phỏng)',chartTitle:'📉 Biểu Đồ Giá',buyTitle:'✅ MUA',sellTitle:'❌ BÁN',pair:'Cặp tiền',price:'Giá',lot:'Lượng (Lot)',lotShort:'Lượng',orderValue:'Giá trị lệnh',buyNow:'MUA NGAY',sellNow:'BÁN NGAY',positions:'💼 Vị Thế Đang Nắm Giữ',avgCost:'Giá vốn TB',current:'Giá hiện tại',unrealized:'Lãi/Lỗ tạm tính',history:'📊 Lịch Sử Giao Dịch',time:'Thời gian',type:'Loại',pnl:'Lãi/Lỗ',footNote:'Phí giao dịch ảo 0.1%. Dữ liệu chỉ lưu trong trình duyệt của bạn (localStorage).',BUY:'MUA',SELL:'BÁN',gold:'Vàng XAU/USD',noPos:'Chưa có vị thế nào',noTrade:'Chưa có giao dịch nào',
-eFill:'⚠️ Vui lòng điền đầy đủ thông tin',ePass6:'⚠️ Mật khẩu phải có ít nhất 6 ký tự',eMatch:'⚠️ Mật khẩu không khớp',eExists:'⚠️ Email này đã được đăng ký',okReg:'✅ Tạo tài khoản thành công! Đang chuyển đến đăng nhập...',eLoginFill:'⚠️ Vui lòng nhập email và mật khẩu',eWrong:'⚠️ Sai email hoặc mật khẩu',confirmReset:'Đặt lại số dư ảo về $10,000 và xóa lịch sử?',didReset:'Đã đặt lại tài khoản',eLot:'Lượng không hợp lệ',eFunds:'Số dư không đủ',eHold:'Bạn không nắm giữ đủ lượng để bán',bought:'Đã mua',sold:'Đã bán'},
-en:{badge:'DEMO',balNote:'💡 Demo funds for practice, not real money',tabTrade:'Trade',tabPort:'Portfolio',tabTopup:'Demo deposit',tabProfile:'Profile',tabHelp:'Help',portTitle:'📁 Portfolio & Performance',equity:'Total equity',cash:'Cash (virtual)',posVal:'Positions value',realized:'Realized P/L',netPnl:'Net P/L',tradesN:'Trades',winRate:'Winning sells',alloc:'Allocation',noAlloc:'No positions to allocate',topupTitle:'🪙 Deposit (Demo)',topupNote:'This only adds virtual money to your practice account. There are no real transfers, cards or banks, and these funds cannot be withdrawn.',amount:'Amount (USD, demo)',addVirtual:'💰 Deposit',topupDone:'Deposited',eAmount:'⚠️ Enter an amount from $1 to $100,000',eCap:'⚠️ Maximum virtual balance is $1,000,000',profileTitle:'👤 Personal Information',save:'Save',saved:'Name saved',eName:'⚠️ Name cannot be empty',changePass:'🔒 Change Password',oldPass:'Current password',newPass:'New password (min. 6 characters)',changeBtn:'Change password',passChanged:'Password changed',eOld:'⚠️ Current password is incorrect',helpTitle:'❓ Help & FAQ',q1:'Is this a real trading platform?',a1:'No. CrispTrade is a practice simulator. Prices are randomly generated and the balance is virtual, with no real value.',q2:'Can I deposit or withdraw real money?',a2:'No. This app never accepts or pays out real money. Be wary of any site that asks you to send real money to "activate" an account or "withdraw" profits.',q3:'How is order value calculated?',a3:'Order value = price × size (lot) × simulated multiplier (USD/JPY and gold: 10; EUR/USD and GBP/USD: 1,000). A virtual 0.1% fee applies per order.',q4:'Where is my data stored?',a4:'Only in your browser (localStorage); nothing is sent to any server. Clearing browser data will delete your account.',q5:'How do I start over?',a5:'Click "Reset" in the top bar to set your balance back to $10,000 and clear your history.',helpNote:'This simulator has no live support staff and is not investment advice.',banner:'⚠️ SIMULATION ONLY – Virtual balance, random prices, no real money',tagline:'Financial trading simulator',login:'Log In',register:'Sign Up',email:'Email',password:'Password',phPass:'Enter password',phPass2:'Re-enter password',toRegister:"Don't have an account? Sign up",toLogin:'Already have an account? Log in',newAcc:'Create a new account',fullName:'Full name',passMin:'Password (min. 6 characters)',passAgain:'Confirm password',createAcc:'Create Account',balance:'💰 Account balance',reset:'Reset',logout:'Log out',market:'📈 Market (simulated prices)',chartTitle:'📉 Price Chart',buyTitle:'✅ BUY',sellTitle:'❌ SELL',pair:'Pair',price:'Price',lot:'Size (Lot)',lotShort:'Size',orderValue:'Order value',buyNow:'BUY NOW',sellNow:'SELL NOW',positions:'💼 Open Positions',avgCost:'Avg. cost',current:'Current price',unrealized:'Unrealized P/L',history:'📊 Trade History',time:'Time',type:'Type',pnl:'P/L',footNote:'Virtual trading fee 0.1%. Data is stored only in your browser (localStorage).',BUY:'BUY',SELL:'SELL',gold:'Gold XAU/USD',noPos:'No open positions',noTrade:'No trades yet',
-eFill:'⚠️ Please fill in all fields',ePass6:'⚠️ Password must be at least 6 characters',eMatch:'⚠️ Passwords do not match',eExists:'⚠️ This email is already registered',okReg:'✅ Account created! Redirecting to log in...',eLoginFill:'⚠️ Please enter email and password',eWrong:'⚠️ Wrong email or password',confirmReset:'Reset virtual balance to $10,000 and clear history?',didReset:'Account reset',eLot:'Invalid size',eFunds:'Insufficient balance',eHold:'You do not hold enough to sell',bought:'Bought',sold:'Sold'}
-};
-let lang = localStorage.getItem('crisp_lang') || 'vi';
-const t = k => TXT[lang][k] || k;
-function ap() {
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
-  document.querySelectorAll('[data-p]').forEach(e => e.placeholder = t(e.dataset.p));
-  $('btnVi').classList.toggle('on', lang === 'vi'); $('btnEn').classList.toggle('on', lang === 'en');
-}
-function setLang(l) {
-  lang = l; localStorage.setItem('crisp_lang', l); ap();
-  if (!$('mainPage').classList.contains('hidden')) { gioiThieuTuyChon(); veGiaoDien(); }
-}
-
-const thiTruong = {
-  "USD/JPY": { gia: 149.6495, goc: 149.6495, thayDoi: 0.28, heSo: 10, dp: 3 },
-  "EUR/USD": { gia: 1.0872, goc: 1.0872, thayDoi: -0.15, heSo: 1000, dp: 5 },
-  "GBP/USD": { gia: 1.2650, goc: 1.2650, thayDoi: 0.08, heSo: 1000, dp: 5 },
-  "Vàng XAU/USD": { gia: 2018.50, goc: 2018.50, thayDoi: -0.42, heSo: 10, dp: 2 }
-};
-const PHI = 0.001, MAXPTS = 240;
-let timer = null;
-const lichSuGia = {};
-for (const c in thiTruong) {   // seed price history with a random walk ending at current price
-  let g = thiTruong[c].gia; const a = [g];
-  for (let i = 1; i < MAXPTS; i++) { g = g / (1 + (Math.random() - 0.5) * 0.001); a.unshift(g); }
-  lichSuGia[c] = a;
-}
-
-const $ = id => document.getElementById(id);
-const tien = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const gia = (c, v) => v.toFixed(thiTruong[c].dp);
-const giaTri = (c, lot, g) => g * lot * thiTruong[c].heSo;
-const nhan = c => c.startsWith('Vàng') ? t('gold') : c;
-
-function thongBao(text, type = 'success') {
-  const el = document.createElement('div');
-  el.className = 'toast ' + type; el.textContent = text;
-  document.body.appendChild(el); setTimeout(() => el.remove(), 2500);
-}
-function hienDangKy() { $('loginBox').classList.add('hidden'); $('registerBox').classList.remove('hidden'); $('regMsg').textContent = ''; }
-function hienDangNhap() { $('registerBox').classList.add('hidden'); $('loginBox').classList.remove('hidden'); $('loginMsg').textContent = ''; }
-
-function layTaiKhoan() { try { return JSON.parse(localStorage.getItem('crisp_accounts') || '[]'); } catch (e) { return []; } }
-function luuTaiKhoan(ds) { localStorage.setItem('crisp_accounts', JSON.stringify(ds)); }
-function luuHienTai(email) { email ? localStorage.setItem('crisp_current', email) : localStorage.removeItem('crisp_current'); }
-function taiKhoanHienTai() { const e = localStorage.getItem('crisp_current'); return layTaiKhoan().find(x => x.email === e) || null; }
-function capNhatTaiKhoan(tk) { const ds = layTaiKhoan(), i = ds.findIndex(x => x.email === tk.email); if (i !== -1) { ds[i] = tk; luuTaiKhoan(ds); } }
-function hienLoi(box, k, ok) { box.className = 'message ' + (ok ? 'success' : 'error'); box.textContent = t(k); }
-
-function dangKy() {
-  const ten = $('regName').value.trim(), email = $('regEmail').value.trim().toLowerCase();
-  const pass = $('regPass').value, pass2 = $('regPass2').value, box = $('regMsg');
-  if (!ten || !email || !pass || !pass2) return hienLoi(box, 'eFill');
-  if (pass.length < 6) return hienLoi(box, 'ePass6');
-  if (pass !== pass2) return hienLoi(box, 'eMatch');
-  const ds = layTaiKhoan();
-  if (ds.find(x => x.email === email)) return hienLoi(box, 'eExists');
-  ds.push({ ten, email, pass, soDu: 10000, tongNap: 0, viThe: {}, lichSu: [] });
-  luuTaiKhoan(ds);
-  hienLoi(box, 'okReg', true);
-  ['regName', 'regEmail', 'regPass', 'regPass2'].forEach(i => $(i).value = '');
-  setTimeout(hienDangNhap, 1500);
-}
-function dangNhap() {
-  const email = $('loginEmail').value.trim().toLowerCase(), pass = $('loginPass').value, box = $('loginMsg');
-  if (!email || !pass) return hienLoi(box, 'eLoginFill');
-  const tk = layTaiKhoan().find(x => x.email === email && x.pass === pass);
-  if (!tk) return hienLoi(box, 'eWrong');
-  luuHienTai(tk.email); vaoTrangChinh();
-}
-function dangXuat() {
-  luuHienTai(null); clearInterval(timer);
-  $('mainPage').classList.add('hidden'); $('authPage').classList.remove('hidden');
-  $('loginPass').value = ''; hienDangNhap();
-}
-function datLaiTaiKhoan() {
-  if (!confirm(t('confirmReset'))) return;
-  const tk = taiKhoanHienTai(); tk.soDu = 10000; tk.tongNap = 0; tk.viThe = {}; tk.lichSu = [];
-  capNhatTaiKhoan(tk); veGiaoDien(); thongBao(t('didReset'));
-}
-
-function gioiThieuTuyChon() {
-  ['muaCap', 'banCap', 'chartCap'].forEach(id => {
-    const el = $(id), cur = el.value;
-    el.innerHTML = Object.keys(thiTruong).map(c => `<option value="${c}">${nhan(c)}</option>`).join('');
-    if (cur) el.value = cur;
-  });
-}
-function vaoTrangChinh() {
-  $('authPage').classList.add('hidden'); $('mainPage').classList.remove('hidden');
-  gioiThieuTuyChon(); veGiaoDien(); showTab('trade');
-  clearInterval(timer); timer = setInterval(capNhatGiaNgauNhien, 2000);
-}
-function capNhatGiaNgauNhien() {
-  for (const c in thiTruong) {
-    const m = thiTruong[c];
-    m.gia = Math.max(m.gia * (1 + (Math.random() - 0.5) * 0.001), 0.0001);
-    m.thayDoi = (m.gia / m.goc - 1) * 100;
-    lichSuGia[c].push(m.gia); if (lichSuGia[c].length > MAXPTS) lichSuGia[c].shift();
-  }
-  veGiaoDien();
-}
-
-function veGiaoDien() {
-  const tk = taiKhoanHienTai(); if (!tk) return;
-  $('soDu').textContent = tien(tk.soDu);
-  $('tenNguoiDung').textContent = tk.ten; $('emailNguoiDung').textContent = tk.email;
-  $('marketList').innerHTML = Object.entries(thiTruong).map(([c, m]) => {
-    const u = m.thayDoi >= 0, col = u ? '#0ecb81' : '#f6465d', q = lichSuGia[c].slice(-60), lo = Math.min(...q), hi = Math.max(...q);
-    const pts = q.map((v, i) => (i / (q.length - 1) * 100).toFixed(1) + ',' + (27 - (v - lo) / ((hi - lo) || 1) * 25).toFixed(1)).join(' ');
-    return `<div class="market-card" onclick="pickPair('${c}')"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mname">${nhan(c)}</span><span class="chip ${u ? 'up' : 'down'}">${u ? '+' : '-'}${Math.abs(m.thayDoi).toFixed(2)}%</span></div><div class="price ${u ? 'up' : 'down'}">${gia(c, m.gia)}</div><svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>`;
-  }).join('');
-  $('ticker').innerHTML = Object.entries(thiTruong).map(([c, m]) => `<span>${nhan(c)} <b class="${m.thayDoi >= 0 ? 'up' : 'down'}">${gia(c, m.gia)}</b> <em class="${m.thayDoi >= 0 ? 'up' : 'down'}">${m.thayDoi >= 0 ? '▲' : '▼'} ${Math.abs(m.thayDoi).toFixed(2)}%</em></span>`).join('');
-  capNhatGia(); veViThe(tk); veLichSu(tk); veBieuDo(); veTabs();
-}
-function capNhatGia() {
-  const cm = $('muaCap').value, cb = $('banCap').value;
-  if (!thiTruong[cm] || !thiTruong[cb]) return;
-  $('giaMua').textContent = gia(cm, thiTruong[cm].gia); $('giaBan').textContent = gia(cb, thiTruong[cb].gia);
-  $('tongMua').textContent = tien(giaTri(cm, parseFloat($('muaLot').value) || 0, thiTruong[cm].gia));
-  $('tongBan').textContent = tien(giaTri(cb, parseFloat($('banLot').value) || 0, thiTruong[cb].gia));
-}
-$('muaLot').addEventListener('input', capNhatGia);
-$('banLot').addEventListener('input', capNhatGia);
-
-function veViThe(tk) {
-  const ds = Object.entries(tk.viThe).filter(([c, v]) => v.lot > 0.00001 && thiTruong[c]);
-  $('viTheBody').innerHTML = ds.length ? ds.map(([c, v]) => {
-    const h = thiTruong[c].gia, p = (h - v.giaTB) * v.lot * thiTruong[c].heSo;
-    return `<tr><td>${nhan(c)}</td><td>${v.lot.toFixed(2)}</td><td>${gia(c, v.giaTB)}</td><td>${gia(c, h)}</td>
-      <td class="${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '+' : ''}${tien(p)}</td></tr>`;
-  }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--phu)">${t('noPos')}</td></tr>`;
-}
-function veLichSu(tk) {
-  $('lichSuBody').innerHTML = tk.lichSu.length ? tk.lichSu.map(h =>
-    `<tr><td>${h.time}</td><td>${nhan(h.cap)}</td><td class="${h.loai === 'mua' ? 'tag-mua' : 'tag-ban'}">${h.loai === 'mua' ? t('BUY') : t('SELL')}</td>
-     <td>${gia(h.cap, h.gia)}</td><td>${h.lot.toFixed(2)}</td>
-     <td class="${h.pnl >= 0 ? 'up' : 'down'}">${h.loai === 'ban' ? (h.pnl >= 0 ? '+' : '') + tien(h.pnl) : '--'}</td></tr>`).join('')
-    : `<tr><td colspan="6" style="text-align:center;color:var(--phu)">${t('noTrade')}</td></tr>`;
-}
-
-function pickPair(c) { ['muaCap', 'banCap', 'chartCap'].forEach(id => $(id).value = c); capNhatGia(); veBieuDo(); }
-function veBieuDo() {
-  const c = $('chartCap').value, d = lichSuGia[c], cv = $('chart');
-  if (!d) return;
-  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
-  if (!W) return;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const K = 4, cs = [];
-  for (let i = 0; i < d.length; i += K) { const q = d.slice(i, i + K); cs.push({ o: q[0], c: q[q.length - 1], h: Math.max(...q), l: Math.min(...q) }); }
-  for (let i = 1; i < cs.length; i++) { cs[i].o = cs[i - 1].c; cs[i].h = Math.max(cs[i].h, cs[i].o); cs[i].l = Math.min(cs[i].l, cs[i].o); }
-  const lo = Math.min(...cs.map(a => a.l)), hi = Math.max(...cs.map(a => a.h)), pad = (hi - lo) * 0.08 || 1e-6, mn = lo - pad, mx = hi + pad;
-  const L = 6, R = 74, T = 8, B = 8, cw = W - L - R, ch = H - T - B, step = cw / cs.length, bw = Math.max(2, step * 0.62);
-  const Y = v => T + (1 - (v - mn) / (mx - mn)) * ch;
-  x.font = '11px sans-serif'; x.textBaseline = 'middle'; x.lineWidth = 1;
-  for (let i = 0; i <= 5; i++) {
-    const v = mn + (mx - mn) * i / 5, y = Math.round(Y(v)) + 0.5;
-    x.strokeStyle = '#232a31'; x.beginPath(); x.moveTo(L, y); x.lineTo(L + cw, y); x.stroke();
-    x.fillStyle = '#848e9c'; x.fillText(v.toFixed(thiTruong[c].dp), L + cw + 8, y);
-  }
-  cs.forEach((k, i) => {
-    const cx = L + step * i + step / 2, col = k.c >= k.o ? '#0ecb81' : '#f6465d';
-    x.strokeStyle = col; x.fillStyle = col;
-    x.beginPath(); x.moveTo(cx, Y(k.h)); x.lineTo(cx, Y(k.l)); x.stroke();
-    const yo = Y(k.o), yc = Y(k.c); x.fillRect(cx - bw / 2, Math.min(yo, yc), bw, Math.max(1, Math.abs(yo - yc)));
-  });
-  const last = d[d.length - 1], up = last >= d[0], col = up ? '#0ecb81' : '#f6465d', ly = Y(last);
-  x.setLineDash([4, 4]); x.strokeStyle = col; x.beginPath(); x.moveTo(L, ly); x.lineTo(L + cw, ly); x.stroke(); x.setLineDash([]);
-  x.fillStyle = col; x.fillRect(L + cw + 2, ly - 10, R - 4, 20);
-  x.fillStyle = '#fff'; x.font = 'bold 11px sans-serif'; x.fillText(last.toFixed(thiTruong[c].dp), L + cw + 8, ly);
-  const pct = (last / d[0] - 1) * 100;
-  $('chartGia').textContent = gia(c, last); $('chartGia').className = 'cp ' + (up ? 'up' : 'down');
-  $('chartPct').textContent = (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct).toFixed(2) + '%';
-  $('chartPct').className = 'chip ' + (up ? 'up' : 'down');
-}
-window.addEventListener('resize', veBieuDo);
-
-function datLenh(loai) {
-  const tk = taiKhoanHienTai(); if (!tk) return dangXuat();
-  const cap = $(loai === 'mua' ? 'muaCap' : 'banCap').value;
-  const lot = Math.round(parseFloat($(loai === 'mua' ? 'muaLot' : 'banLot').value) * 100) / 100;
-  if (!(lot > 0)) return thongBao(t('eLot'), 'error');
-  const g = thiTruong[cap].gia, tong = giaTri(cap, lot, g), phi = tong * PHI;
-  const v = tk.viThe[cap] || { lot: 0, giaTB: 0 };
-  let pnl = 0;
-  if (loai === 'mua') {
-    if (tong + phi > tk.soDu) return thongBao(t('eFunds'), 'error');
-    v.giaTB = (v.giaTB * v.lot + g * lot) / (v.lot + lot); v.lot += lot; tk.soDu -= tong + phi;
-  } else {
-    if (lot > v.lot + 0.00001) return thongBao(t('eHold'), 'error');
-    pnl = (g - v.giaTB) * lot * thiTruong[cap].heSo - phi;
-    v.lot -= lot; if (v.lot < 0.00001) v.lot = 0; tk.soDu += tong - phi;
-  }
-  tk.viThe[cap] = v;
-  tk.lichSu.unshift({ time: new Date().toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US'), cap, loai, gia: g, lot, pnl });
-  tk.lichSu = tk.lichSu.slice(0, 100);
-  capNhatTaiKhoan(tk); veGiaoDien();
-  thongBao(`${loai === 'mua' ? t('bought') : t('sold')} ${lot.toFixed(2)} lot ${nhan(cap)}`);
-}
-
-let curTab = 'trade';
-function showTab(n) {
-  curTab = n;
-  ['trade', 'portfolio', 'topup', 'profile', 'help'].forEach(k => $('tab-' + k).classList.toggle('hidden', k !== n));
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === n));
-  if (n === 'profile') dienHoSo();
-  if (n === 'trade') veBieuDo();
-  veTabs();
-}
-function veTabs() {
-  if (curTab !== 'portfolio') return;
-  const tk = taiKhoanHienTai(); if (!tk) return;
-  let posVal = 0; const items = [];
-  for (const [c, v] of Object.entries(tk.viThe)) {
-    if (v.lot > 0.00001 && thiTruong[c]) { const val = giaTri(c, v.lot, thiTruong[c].gia); posVal += val; items.push([c, val]); }
-  }
-  const equity = tk.soDu + posVal, base = 10000 + (tk.tongNap || 0), net = equity - base;
-  const sells = tk.lichSu.filter(h => h.loai === 'ban'), realized = sells.reduce((a, h) => a + h.pnl, 0);
-  const wins = sells.filter(h => h.pnl > 0).length;
-  const sg = n => (n >= 0 ? '+' : '') + tien(n), cl = n => n >= 0 ? 'up' : 'down';
-  const cards = [
-    [t('equity'), tien(equity), ''], [t('cash'), tien(tk.soDu), ''], [t('posVal'), tien(posVal), ''],
-    [t('netPnl'), sg(net), cl(net)], [t('realized'), sg(realized), cl(realized)],
-    [t('tradesN'), String(tk.lichSu.length), ''],
-    [t('winRate'), sells.length ? (wins / sells.length * 100).toFixed(0) + '% (' + wins + '/' + sells.length + ')' : '--', '']
+  // DỮ LIỆU MẪU - KHÔNG PHẢI GIAO DỊCH HOẶC LỢI NHUẬN THẬT
+  const vipData = [
+    {name:'VIP 1',price:'500.000',rate:'1% (mẫu)',orders:15},
+    {name:'VIP 2',price:'7.500.000',rate:'2% (mẫu)',orders:20},
+    {name:'VIP 3',price:'12.500.000',rate:'7% (mẫu)',orders:25},
+    {name:'VIP 4',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
+    {name:'VIP 5',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
+    {name:'VIP 6',price:'Đang cập nhật',rate:'8% (mẫu)',orders:49}
   ];
-  $('portStats').innerHTML = cards.map(([l, v, c]) => `<div class="market-card"><div style="color:var(--phu);font-size:13px">${l}</div><div class="price ${c}">${v}</div></div>`).join('');
-  $('allocList').innerHTML = items.length ? items.map(([c, v]) => {
-    const pc = v / posVal * 100;
-    return `<div style="display:flex;justify-content:space-between"><span>${nhan(c)}</span><span>${tien(v)} · ${pc.toFixed(1)}%</span></div><div class="bar"><div style="width:${pc}%"></div></div>`;
-  }).join('') : `<div style="color:var(--phu)">${t('noAlloc')}</div>`;
-}
-function napTien(n) {
-  const tk = taiKhoanHienTai(); if (!tk) return;
-  const amt = n !== undefined ? n : parseFloat($('napAmt').value);
-  if (!(amt >= 1 && amt <= 100000)) return thongBao(t('eAmount'), 'error');
-  if (tk.soDu + amt > 1000000) return thongBao(t('eCap'), 'error');
-  tk.soDu += amt; tk.tongNap = (tk.tongNap || 0) + amt;
-  capNhatTaiKhoan(tk); veGiaoDien(); thongBao(t('topupDone') + ' ' + tien(amt));
-}
-function dienHoSo() {
-  const tk = taiKhoanHienTai(); if (!tk) return;
-  $('profName').value = tk.ten; $('profEmail').value = tk.email; $('oldPass').value = ''; $('newPass').value = '';
-}
-function luuTen() {
-  const tk = taiKhoanHienTai(), ten = $('profName').value.trim();
-  if (!ten) return thongBao(t('eName'), 'error');
-  tk.ten = ten; capNhatTaiKhoan(tk); veGiaoDien(); thongBao(t('saved'));
-}
-function doiMatKhau() {
-  const tk = taiKhoanHienTai(), o = $('oldPass').value, n = $('newPass').value;
-  if (tk.pass !== o) return thongBao(t('eOld'), 'error');
-  if (n.length < 6) return thongBao(t('ePass6'), 'error');
-  tk.pass = n; capNhatTaiKhoan(tk); $('oldPass').value = ''; $('newPass').value = ''; thongBao(t('passChanged'));
-}
+  let demoRequests = [];
+  let currentVip = 1;
+  const money = n => Number(n).toLocaleString('vi-VN') + ' VNĐ';
 
-window.addEventListener('load', () => { ap(); if (taiKhoanHienTai()) vaoTrangChinh(); });
+  const vipList = document.getElementById('vipList');
+  vipData.forEach((v,i)=>{
+    const card=document.createElement('div');
+    card.className='vip';
+    card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>${v.name}</h3><p>Mức hiển thị: ${v.price}</p><p>Thưởng minh họa: ${v.rate}</p><p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu'}</p></div><button class="vip-action" type="button">Xem demo ›</button>`;
+    card.addEventListener('click',()=>showTask(i+1));
+    vipList.appendChild(card);
+  });
+
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+    document.getElementById('bottomNav').style.display=id==='admin'?'none':'grid';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showTask(level){
+    currentVip=level;
+    const v=vipData[level-1];
+    document.getElementById('taskTitle').textContent=v.name;
+    document.getElementById('taskDescription').textContent='Thưởng minh họa: '+v.rate+' · '+(v.orders===null?'Nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu trong ngày');
+    document.getElementById('completed').textContent='00';
+    document.getElementById('total').textContent=v.orders??'—';
+    document.getElementById('pending').textContent=v.orders??'—';
+    document.getElementById('orderCount').textContent=v.orders??'—';
+    document.getElementById('taskMessage').textContent='';
+    showPage('task');
+  }
+  function demoMessage(message){
+    const target=document.getElementById('taskMessage');
+    target.textContent=message;
+    if(!document.getElementById('task').classList.contains('active')) alert(message);
+  }
+  const amount=document.getElementById('amount');
+  const presets=document.getElementById('presets');
+  [100000,200000,300000,500000,1000000,3000000].forEach(value=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=value.toLocaleString('vi-VN');
+    b.addEventListener('click',()=>{
+      amount.value=value.toLocaleString('vi-VN');
+      presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+    });
+    presets.appendChild(b);
+  });
+  amount.addEventListener('input',()=>{
+    const digits=amount.value.replace(/\D/g,'');
+    amount.value=digits?Number(digits).toLocaleString('vi-VN'):'';
+    presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+  });
+  function createDemoRequest(){
+    const value=Number(amount.value.replace(/\D/g,''));
+    const msg=document.getElementById('walletMessage');
+    if(!Number.isSafeInteger(value)||value<=0){msg.textContent='Vui lòng nhập số tiền mẫu hợp lệ.';return;}
+    const request={id:'DEMO-'+String(demoRequests.length+1).padStart(3,'0'),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chỉ là dữ liệu demo'};
+    demoRequests.unshift(request);
+    msg.textContent='Đã thêm yêu cầu mô phỏng vào lịch sử trên trình duyệt. Không có khoản tiền nào được chuyển.';
+    amount.value='';
+    presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+    renderHistory();
+  }
+  function renderHistory(){
+    const markup=demoRequests.length?demoRequests.map(r=>`<div class="item"><div><strong>${r.id}</strong><small>${r.time}</small><small>${r.status}</small></div><div style="font-weight:700;font-size:12px">${money(r.amount)}</div></div>`).join(''):'<p class="sub">Chưa có yêu cầu demo nào.</p>';
+    document.getElementById('historyList').innerHTML=markup;
+    document.getElementById('adminRequestList').innerHTML=markup;
+    document.getElementById('adminRequestCount').textContent=demoRequests.length;
+  }
+  function adminTab(button,tab){
+    document.querySelectorAll('.admin-nav button').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    ['overview','members','requests'].forEach(name=>document.getElementById('admin-'+name).style.display=name===tab?'block':'none');
+  }
+  renderHistory();
 </script>
 </body>
 </html>
