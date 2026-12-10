@@ -1,631 +1,273 @@
-function Icon({ type, className = "h-5 w-5" }) {
-  const props = {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    className,
-    "aria-hidden": true,
-  };
-
-  switch (type) {
-    case "map-pin":
-      return (
-        <svg {...props}>
-          <path d="M12 21s-6-4.35-6-10a6 6 0 1 1 12 0c0 5.65-6 10-6 10Z" />
-          <circle cx="12" cy="11" r="2.5" />
-        </svg>
-      );
-    case "mountain":
-      return (
-        <svg {...props}>
-          <path d="M3 20h18" />
-          <path d="m5 20 6-10 3 5 2-3 3 8" />
-        </svg>
-      );
-    case "sailboat":
-      return (
-        <svg {...props}>
-          <path d="M12 3v12" />
-          <path d="m12 3 6 6h-6" />
-          <path d="m12 7-5 5h5" />
-          <path d="M4 20c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1" />
-        </svg>
-      );
-    case "users":
-      return (
-        <svg {...props}>
-          <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
-          <circle cx="9.5" cy="7" r="3" />
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-          <path d="M16 4.13a4 4 0 0 1 0 7.75" />
-        </svg>
-      );
-    case "phone":
-      return (
-        <svg {...props}>
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.35 1.77.68 2.6a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.48-1.25a2 2 0 0 1 2.11-.45c.83.33 1.7.56 2.6.68A2 2 0 0 1 22 16.92Z" />
-        </svg>
-      );
-    case "mail":
-      return (
-        <svg {...props}>
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="m3 7 9 6 9-6" />
-        </svg>
-      );
-    case "calendar":
-      return (
-        <svg {...props}>
-          <rect x="3" y="4" width="18" height="18" rx="2" />
-          <path d="M16 2v4M8 2v4M3 10h18" />
-        </svg>
-      );
-    case "arrow-right":
-      return (
-        <svg {...props}>
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </svg>
-      );
-    case "facebook":
-      return (
-        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden={true}>
-          <path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.03 4.39 11.03 10.13 11.93v-8.44H7.08v-3.5h3.05V9.41c0-3.03 1.79-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.26h3.32l-.53 3.5h-2.79V24C19.61 23.1 24 18.1 24 12.07Z" />
-        </svg>
-      );
-    case "camera":
-      return (
-        <svg {...props}>
-          <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
-          <circle cx="12" cy="13" r="3" />
-        </svg>
-      );
-    case "compass":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="m15.5 8.5-2.5 7-7 2.5 2.5-7 7-2.5Z" />
-        </svg>
-      );
-    case "badge-check":
-      return (
-        <svg {...props}>
-          <path d="m12 3 2.2 1.5 2.6-.2 1.3 2.3 2.4 1-.5 2.6 1.3 2.2-1.7 1.9.1 2.6-2.4.9-1.1 2.4-2.6-.3L12 21l-2.2-1.5-2.6.2-1.3-2.3-2.4-1 .5-2.6-1.3-2.2 1.7-1.9-.1-2.6 2.4-.9 1.1-2.4 2.6.3L12 3Z" />
-          <path d="m9 12 2 2 4-4" />
-        </svg>
-      );
-    default:
-      return null;
-  }
-}
-
-function SectionTitle({ eyebrow, title, description }) {
-  return (
-    <div className="mb-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">{eyebrow}</p>
-      <h2 className="mt-2 text-3xl font-bold md:text-4xl">{title}</h2>
-      {description ? <p className="mt-4 max-w-3xl leading-7 text-slate-600">{description}</p> : null}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2439a5">
+  <title>Demo thành viên VIP</title>
+  <style>
+    :root{--blue:#293dbb;--green:#118b39;--orange:#f07816;--bg:#f5f6fb;--text:#202435;--muted:#778095;--card:#fff;--line:#e8eaf1;--shadow:0 8px 24px rgba(31,43,90,.08)}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:480px;min-height:100vh;margin:0 auto;background:#fff;position:relative;padding-bottom:86px;box-shadow:0 0 35px #19224a12}
+    .page{display:none;min-height:100vh;padding-bottom:95px;background:#f8f9fd}
+    .page.active{display:block}
+    .top{padding:20px 17px 25px;color:#fff;background:linear-gradient(135deg,#344acb,#202f8e);border-radius:0 0 24px 24px}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-size:18px;font-weight:800;letter-spacing:.4px}
+    .demo-tag{font-size:10px;background:#ffffff25;border:1px solid #ffffff55;padding:6px 9px;border-radius:30px}
+    .welcome{margin-top:25px;font-size:14px;opacity:.9}
+    .balance{font-size:28px;font-weight:800;margin-top:7px}
+    .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:22px}
+    .quick button{border:0;border-radius:14px;background:#ffffffed;color:#25378f;padding:12px 3px 10px;font-size:12px;font-weight:700;min-height:79px}
+    .quick .ico{display:block;font-size:25px;margin-bottom:7px}
+    .content{padding:20px 15px}
+    .section-title{font-size:18px;font-weight:800;margin:2px 0 5px}
+    .sub{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 17px}
+    .notice{background:#fff7e8;border:1px solid #ffe1ac;color:#8c5912;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.5;margin-bottom:17px}
+    .vip-list{display:grid;gap:12px}
+    .vip{border-radius:17px;color:white;padding:17px;min-height:125px;display:flex;align-items:center;gap:12px;position:relative;box-shadow:var(--shadow)}
+    .vip:nth-child(1){background:linear-gradient(120deg,#617bc2,#2b407f)}
+    .vip:nth-child(2){background:linear-gradient(120deg,#888dd4,#5d62a6)}
+    .vip:nth-child(3){background:linear-gradient(120deg,#ff8c39,#df4e12)}
+    .vip:nth-child(4){background:linear-gradient(120deg,#25aaa0,#087a73)}
+    .vip:nth-child(5){background:linear-gradient(120deg,#a76ad6,#663a9a)}
+    .vip:nth-child(6){background:linear-gradient(120deg,#d6a43d,#95610b)}
+    .vip-icon{font-size:43px;width:58px;text-align:center;flex:none}
+    .vip-info{min-width:0;padding-right:55px}
+    .vip-info h3{font-size:18px;font-weight:700;margin:0 0 8px}
+    .vip-info p{font-size:12px;margin:4px 0;line-height:1.4;opacity:.96}
+    .vip-action{position:absolute;right:13px;top:15px;background:#ffffff24;border:1px solid #ffffff66;color:#fff;border-radius:20px;padding:7px 9px;font-size:11px}
+    .header{padding:17px 18px;background:var(--green);color:white;font-weight:800;font-size:17px;display:flex;gap:12px;align-items:center}
+    .back{border:0;background:transparent;color:white;font-size:25px;padding:0 4px}
+    .panel{margin:16px;background:#fff;border-radius:17px;padding:18px;box-shadow:var(--shadow)}
+    .wallet-amount{font-size:27px;color:#e04436;font-weight:800;margin-top:7px}
+    .muted{color:var(--muted);font-size:12px}
+    .field-label{display:block;font-size:13px;font-weight:700;margin:18px 0 8px}
+    input,select{width:100%;border:1px solid #dce0e9;border-radius:10px;padding:13px;background:#fff;outline:none}
+    input:focus,select:focus{border-color:#6478dc;box-shadow:0 0 0 3px #6478dc18}
+    .amount-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:11px}
+    .amount-grid button{background:#fff;border:1px solid #dce0e9;border-radius:9px;padding:12px;font-weight:700;color:#3f4b6b}
+    .amount-grid button.selected{border:2px solid var(--orange);color:var(--orange);padding:11px}
+    .primary{width:100%;border:0;background:linear-gradient(90deg,#f7a43d,#e56a12);color:white;border-radius:11px;padding:14px;font-weight:800;margin-top:20px}
+    .green-btn{background:var(--green)}
+    .message{font-size:12px;color:#a65b10;line-height:1.5;margin-top:12px;min-height:16px}
+    .task-hero{margin:16px;border-radius:18px;padding:23px 20px;color:#fff;background:linear-gradient(135deg,#65b76b,#078c3a);box-shadow:var(--shadow)}
+    .task-hero h1{font-size:31px;margin:0 0 10px}
+    .task-hero p{font-size:13px;line-height:1.5;margin:0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center;margin-top:36px}
+    .stats strong{display:block;font-size:26px;margin-bottom:6px}
+    .stats span{font-size:11px;line-height:1.4}
+    .details{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin:0 16px;background:white;border-radius:15px;padding:17px;box-shadow:var(--shadow)}
+    .details strong{display:block;font-size:17px;margin-bottom:5px}
+    .details span{font-size:11px;color:var(--muted)}
+    .item{padding:15px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .item:last-child{border-bottom:0}
+    .item strong{font-size:13px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+    .status{font-size:10px;border-radius:20px;background:#e9f7ee;color:#168145;padding:6px 9px;white-space:nowrap}
+    .profile-head{background:linear-gradient(120deg,#3567b3,#16458f);padding:25px 18px;color:white}
+    .profile-head strong{font-size:24px}.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px}
+    .profile-link{border:0;text-align:left;background:#fff;border-radius:12px;padding:17px 13px;box-shadow:var(--shadow);font-weight:700;color:#34416a;font-size:13px}
+    .profile-link span{display:block;font-size:22px;margin-bottom:9px}
+    .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:76px;background:#118b39;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;color:white;z-index:10;box-shadow:0 -5px 18px #00000012}
+    .nav-btn{border:0;background:none;color:#e4f5e8;font-size:10px;font-weight:700;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+    .nav-btn span{font-size:23px}.nav-btn.active{color:#fff;background:#ffffff18}
+    .admin-top{background:#171e36;color:#fff;padding:22px 18px}
+    .admin-top h1{font-size:21px;margin:0 0 5px}.admin-top p{font-size:12px;color:#c5cbe0;margin:0}
+    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px}
+    .metric{background:#fff;border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+    .metric span{font-size:11px;color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:8px}
+    .admin-table{margin:15px;background:white;border-radius:14px;padding:15px;box-shadow:var(--shadow);overflow:hidden}
+    .admin-table h3{font-size:15px;margin:0 0 8px}
+    .admin-table .item{font-size:12px}
+    .admin-nav{display:flex;gap:8px;padding:14px 15px 0;flex-wrap:wrap}
+    .admin-nav button{border:1px solid #dce0e9;border-radius:20px;background:#fff;padding:8px 12px;font-size:11px}
+    .admin-nav button.active{background:#273aa2;color:#fff;border-color:#273aa2}
+    .footer-note{text-align:center;color:#9aa1b2;font-size:10px;padding:18px}
+    @media(min-width:700px){body{padding:22px 0}.app{border-radius:22px;overflow:hidden;min-height:calc(100vh - 44px)}.bottom{bottom:22px;border-radius:0 0 22px 22px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- TRANG CHỦ -->
+  <section class="page active" id="home">
+    <div class="top">
+      <div class="topline"><div class="brand">◆ MEMBER CENTER</div><div class="demo-tag">BẢN DEMO</div></div>
+      <div class="welcome">Xin chào, thành viên</div>
+      <div class="balance" id="homeBalance">0 VNĐ</div>
+      <div class="quick">
+        <button onclick="showPage('wallet')"><span class="ico">💳</span>Ví demo</button>
+        <button onclick="showPage('wallet')"><span class="ico">➕</span>Tạo yêu cầu</button>
+        <button onclick="showPage('history')"><span class="ico">📋</span>Lịch sử</button>
+        <button onclick="showPage('profile')"><span class="ico">👤</span>Cá nhân</button>
+      </div>
     </div>
-  );
-}
-
-function ContactInput({ placeholder, className = "", as = "input" }) {
-  if (as === "textarea") {
-    return (
-      <textarea
-        className={`min-h-[140px] rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-500 ${className}`}
-        placeholder={placeholder}
-      />
-    );
-  }
-
-  return (
-    <input
-      className={`rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-500 ${className}`}
-      placeholder={placeholder}
-    />
-  );
-}
-
-export default function HaGiangCityPage() {
-  const highlights = [
-    {
-      title: "Quy hoạch khu du lịch",
-      text: "Định hướng phát triển đồng bộ với phân khu nghỉ dưỡng, vui chơi, trải nghiệm văn hóa và không gian sinh thái bền vững.",
-    },
-    {
-      title: "Tiềm năng đầu tư",
-      text: "Khai thác lợi thế cảnh quan, khí hậu, bản sắc dân tộc và nhu cầu du lịch trải nghiệm đang tăng mạnh tại Hà Giang.",
-    },
-    {
-      title: "Phát triển cộng đồng",
-      text: "Kết nối người dân địa phương vào chuỗi dịch vụ lưu trú, ẩm thực, hướng dẫn viên và sản phẩm đặc sản vùng cao.",
-    },
-  ];
-
-  const zones = [
-    "Khu đón tiếp và trung tâm thông tin du khách",
-    "Khu nghỉ dưỡng sinh thái và homestay cao cấp",
-    "Khu trải nghiệm văn hóa dân tộc và chợ phiên",
-    "Khu ẩm thực đặc sản Hà Giang",
-    "Khu check-in cảnh quan, ngắm núi và săn mây",
-    "Khu hoạt động ngoài trời: trekking, cắm trại, xe địa hình",
-  ];
-
-  const goals = [
-    "Tạo điểm đến du lịch đặc trưng cấp vùng",
-    "Tăng thời gian lưu trú và chi tiêu của du khách",
-    "Thu hút doanh nghiệp đầu tư dịch vụ du lịch",
-    "Bảo tồn văn hóa bản địa gắn với phát triển kinh tế",
-  ];
-
-  const highlightsNatural = [
-    {
-      title: "Sông Nho Quế",
-      text: "Dòng sông xanh ngọc nổi tiếng chảy qua hẻm Tu Sản, phù hợp phát triển du lịch cảnh quan và trải nghiệm đường sông.",
-      img: "https://images.unsplash.com/photo-1600077103909-3c8d3c7c3c6f?auto=format&fit=crop&w=1200&q=80",
-    },
-    {
-      title: "Hẻm Tu Sản",
-      text: "Cảnh quan hùng vĩ với vách đá dựng đứng, là điểm nhấn quan trọng trong phát triển du lịch sinh thái.",
-      img: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80",
-    },
-    {
-      title: "Du lịch trải nghiệm",
-      text: "Chèo kayak, đi thuyền, trekking và khám phá thiên nhiên nguyên sơ quanh khu vực Nho Quế.",
-      img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80",
-    },
-  ];
-
-  const stats = [
-    { label: "Phân khu chính", value: "06+" },
-    { label: "Sản phẩm du lịch", value: "12+" },
-    { label: "Điểm check-in", value: "20+" },
-    { label: "Mô hình hợp tác", value: "05" },
-  ];
-
-  const timeline = [
-    {
-      step: "Giai đoạn 1",
-      title: "Hoàn thiện hạ tầng đón khách",
-      text: "Phát triển khu đón tiếp, bãi đỗ xe, trung tâm thông tin và các điểm check-in chính.",
-    },
-    {
-      step: "Giai đoạn 2",
-      title: "Mở rộng dịch vụ trải nghiệm",
-      text: "Triển khai thuyền du lịch, kayak, tuyến trekking, khu ẩm thực và chợ đặc sản.",
-    },
-    {
-      step: "Giai đoạn 3",
-      title: "Phát triển nghỉ dưỡng và đầu tư",
-      text: "Kêu gọi hợp tác homestay cao cấp, glamping, resort sinh thái và sản phẩm nghỉ dưỡng dài ngày.",
-    },
-  ];
-
-  const fanpageFeatures = [
-    {
-      icon: "facebook",
-      title: "Fanpage chính",
-      text: "Kết nối khách hàng qua bài đăng tour, album ảnh, livestream và inbox tư vấn.",
-    },
-    {
-      icon: "camera",
-      title: "Nội dung hình ảnh",
-      text: "Tận dụng ảnh cảnh quan, check-in và cảm nhận thực tế để tăng tương tác.",
-    },
-    {
-      icon: "compass",
-      title: "Tour nổi bật",
-      text: "Phù hợp giới thiệu tour ngắn ngày, tour trải nghiệm Sông Nho Quế và hành trình khám phá Hà Giang.",
-    },
-    {
-      icon: "badge-check",
-      title: "Tăng niềm tin",
-      text: "Hiển thị fanpage trực tiếp trên website để khách dễ kiểm tra thông tin và liên hệ.",
-    },
-  ];
-
-  const productItems = [
-    "Tour ngắm Sông Nho Quế bằng thuyền",
-    "Kayak và thể thao mặt nước",
-    "Trekking và săn mây trên cao",
-    "Combo lưu trú - ẩm thực - trải nghiệm",
-  ];
-
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 md:px-10">
-          <div>
-            <p className="text-lg font-bold text-slate-900">Hà Giang Tour</p>
-            <p className="text-xs uppercase tracking-[0.25em] text-emerald-700">Song Nho Que Destination</p>
-          </div>
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
-            <a href="#gallery" className="transition hover:text-emerald-700">Hình ảnh</a>
-            <a href="#tong-quan" className="transition hover:text-emerald-700">Tổng quan</a>
-            <a href="#fanpage" className="transition hover:text-emerald-700">Fanpage</a>
-            <a href="#lien-he" className="transition hover:text-emerald-700">Liên hệ</a>
-          </nav>
-        </div>
-      </header>
-
-      <section className="relative overflow-hidden bg-black text-white">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 h-full w-full object-cover opacity-60"
-          src="https://www.w3schools.com/html/mov_bbb.mp4"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/50 to-emerald-900/40" />
-
-        <div className="relative mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
-          <div className="grid gap-10 md:grid-cols-[1.2fr_0.8fr] md:items-end">
-            <div>
-              <p className="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm backdrop-blur">
-                Dự án phát triển khu du lịch Sông Nho Quế - Hà Giang
-              </p>
-              <h1 className="mt-5 text-4xl font-bold leading-tight md:text-6xl">
-                Khơi mở điểm đến biểu tượng của du lịch Hà Giang
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-white/90 md:text-lg">
-                Website giới thiệu định hướng phát triển khu du lịch gắn với Sông Nho Quế, Hẻm Tu Sản và các sản phẩm trải nghiệm thiên nhiên, văn hóa, nghỉ dưỡng và đầu tư.
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-4">
-                <a
-                  href="#gallery"
-                  className="rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-emerald-800 shadow-lg transition hover:-translate-y-0.5"
-                >
-                  Xem hình ảnh
-                </a>
-                <a
-                  href="#lien-he"
-                  className="rounded-2xl border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-                >
-                  Liên hệ hợp tác
-                </a>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {stats.map((item) => (
-                <div key={item.label} className="rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur">
-                  <p className="text-3xl font-bold">{item.value}</p>
-                  <p className="mt-2 text-sm text-white/80">{item.label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="gallery" className="mx-auto max-w-6xl px-6 py-16 md:px-10">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
-              Thư viện nổi bật
-            </p>
-            <h2 className="mt-2 text-3xl font-bold md:text-4xl">Hình ảnh điểm đến</h2>
-          </div>
-          <p className="max-w-xl text-sm leading-6 text-slate-600">
-            Hệ thống ảnh giới thiệu cảnh quan chủ đạo phục vụ truyền thông dự án, quảng bá du lịch và thu hút nhà đầu tư.
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {highlightsNatural.map((item) => (
-            <div key={item.title} className="group overflow-hidden rounded-[1.75rem] bg-white shadow-sm ring-1 ring-slate-200">
-              <div className="overflow-hidden">
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  className="h-64 w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="p-5">
-                <h3 className="text-lg font-semibold">{item.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-slate-600">{item.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-slate-100 py-16">
-        <div className="mx-auto max-w-5xl px-6 md:px-10">
-          <div className="mb-8 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-700">Video giới thiệu</p>
-              <h2 className="mt-2 text-3xl font-bold md:text-4xl">Trải nghiệm Sông Nho Quế</h2>
-            </div>
-          </div>
-
-          <div className="overflow-hidden rounded-[2rem] bg-black shadow-xl ring-1 ring-slate-200">
-            <div className="aspect-video">
-              <iframe
-                className="h-full w-full"
-                src="https://www.youtube.com/embed/2OEL4P1Rz04"
-                title="Video trải nghiệm Sông Nho Quế"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tong-quan" className="mx-auto max-w-6xl px-6 py-16 md:px-10">
-        <SectionTitle eyebrow="Tổng quan dự án" title="Nền tảng phát triển khu du lịch trọng điểm" />
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {highlights.map((item) => (
-            <div key={item.title} className="rounded-[1.5rem] bg-white p-6 shadow-sm ring-1 ring-slate-200">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                <Icon type="mountain" className="h-5 w-5" />
-              </div>
-              <h3 className="text-lg font-semibold">{item.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-600">{item.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="fanpage" className="bg-white py-16">
-        <div className="mx-auto max-w-6xl px-6 md:px-10">
-          <div className="grid gap-8 md:grid-cols-[0.95fr_1.05fr]">
-            <div>
-              <SectionTitle
-                eyebrow="Kênh truyền thông"
-                title="Kết nối với fanpage Hà Giang Tour"
-                description="Bổ sung điểm chạm mạng xã hội để tăng độ tin cậy thương hiệu, cập nhật hình ảnh hành trình thực tế, video trải nghiệm và hỗ trợ khách hàng đặt tour nhanh hơn."
-              />
-
-              <div className="mt-6 grid gap-4">
-                {fanpageFeatures.map((item) => (
-                  <div key={item.title} className="flex items-start gap-4 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                      <Icon type={item.icon} className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-slate-900">{item.title}</h3>
-                      <p className="mt-1 text-sm leading-7 text-slate-600">{item.text}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="overflow-hidden rounded-[2rem] bg-slate-900 p-5 text-white shadow-xl">
-              <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white">
-                    <Icon type="facebook" className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold">Hà Giang Tour Du Lịch</h3>
-                    <p className="text-sm text-white/70">Kênh Facebook hỗ trợ truyền thông và đặt tour</p>
-                  </div>
-                </div>
-
-                <div className="mt-6 overflow-hidden rounded-[1.5rem] bg-white">
-                  <div className="aspect-[4/3]">
-                    <iframe
-                      title="Hà Giang Tour Facebook Page"
-                      className="h-full w-full"
-                      src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fhagiangtourdulich&tabs=timeline&width=500&height=600&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&appId"
-                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <a
-                    href="https://www.facebook.com/hagiangtourdulich?locale=vi_VN"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-semibold text-slate-900 transition hover:-translate-y-0.5"
-                  >
-                    Mở fanpage
-                    <Icon type="arrow-right" className="h-4 w-4" />
-                  </a>
-                  <a
-                    href="#lien-he"
-                    className="inline-flex items-center gap-2 rounded-2xl border border-white/20 px-5 py-3 font-semibold text-white transition hover:bg-white/10"
-                  >
-                    Đăng ký tư vấn
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white py-16">
-        <div className="mx-auto max-w-6xl px-6 md:px-10">
-          <div className="grid gap-10 md:grid-cols-2">
-            <div>
-              <SectionTitle
-                eyebrow="Phân khu chức năng"
-                title="Cấu trúc khai thác du lịch"
-                description="Quy hoạch khu du lịch theo hướng trải nghiệm hoàn chỉnh, tăng thời gian lưu trú, mở rộng chi tiêu của du khách và tạo dư địa hợp tác đầu tư lâu dài."
-              />
-            </div>
-
-            <div className="grid gap-3">
-              {zones.map((z) => (
-                <div key={z} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-                  <Icon type="map-pin" className="mt-0.5 h-5 w-5 text-emerald-700" />
-                  <span>{z}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-16 md:px-10">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-[2rem] bg-white p-8 shadow-sm ring-1 ring-slate-200">
-            <SectionTitle eyebrow="Mục tiêu chiến lược" title="Giá trị mang lại" />
-            <ul className="mt-6 space-y-4">
-              {goals.map((g) => (
-                <li key={g} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4">
-                  <Icon type="users" className="mt-0.5 h-5 w-5 text-cyan-700" />
-                  <span className="text-slate-700">{g}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-[2rem] bg-gradient-to-br from-emerald-700 to-cyan-700 p-8 text-white shadow-xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">Sản phẩm chủ lực</p>
-            <h2 className="mt-2 text-3xl font-bold">Trải nghiệm có thể khai thác</h2>
-            <div className="mt-6 grid gap-4">
-              {productItems.map((item) => (
-                <div key={item} className="flex items-center gap-3 rounded-2xl bg-white/10 p-4 backdrop-blur">
-                  <Icon type="sailboat" className="h-5 w-5" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-slate-100 py-16">
-        <div className="mx-auto max-w-6xl px-6 md:px-10">
-          <SectionTitle eyebrow="Tiến độ đề xuất" title="Lộ trình phát triển" />
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {timeline.map((item) => (
-              <div key={item.step} className="rounded-[1.75rem] bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                <div className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">
-                  {item.step}
-                </div>
-                <h3 className="mt-4 text-xl font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{item.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white py-16">
-        <div className="mx-auto max-w-6xl px-6 md:px-10">
-          <SectionTitle eyebrow="Bản đồ vị trí" title="Kết nối điểm đến" />
-
-          <div className="overflow-hidden rounded-[2rem] bg-white shadow-sm ring-1 ring-slate-200">
-            <div className="aspect-video">
-              <iframe
-                className="h-full w-full"
-                loading="lazy"
-                allowFullScreen
-                referrerPolicy="no-referrer-when-downgrade"
-                src="https://www.google.com/maps?q=S%C3%B4ng%20Nho%20Qu%E1%BA%BF%2C%20H%C3%A0%20Giang&z=12&output=embed"
-                title="Bản đồ Sông Nho Quế"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="lien-he" className="mx-auto max-w-6xl px-6 py-16 md:px-10">
-        <div className="grid gap-8 md:grid-cols-[0.9fr_1.1fr]">
-          <div className="rounded-[2rem] bg-slate-900 p-8 text-white shadow-xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">Kết nối hợp tác</p>
-            <h2 className="mt-2 text-3xl font-bold">Liên hệ phát triển dự án</h2>
-            <p className="mt-4 leading-7 text-white/80">
-              Phù hợp cho nhà đầu tư, đơn vị lữ hành, đối tác vận hành và tổ chức truyền thông muốn đồng hành phát triển khu du lịch Sông Nho Quế.
-            </p>
-
-            <div className="mt-8 space-y-4">
-              <div className="flex items-center gap-3">
-                <Icon type="phone" className="h-5 w-5 text-emerald-300" />
-                <span>0988 888 888</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Icon type="mail" className="h-5 w-5 text-emerald-300" />
-                <span>duan@hagiangtourism.vn</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Icon type="calendar" className="h-5 w-5 text-emerald-300" />
-                <span>Sẵn sàng tiếp nhận đề xuất hợp tác</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-[2rem] bg-white p-8 shadow-sm ring-1 ring-slate-200">
-            <h3 className="text-2xl font-bold">Gửi thông tin đăng ký</h3>
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <ContactInput placeholder="Họ và tên" />
-              <ContactInput placeholder="Số điện thoại" />
-              <ContactInput placeholder="Email" className="md:col-span-2" />
-              <ContactInput placeholder="Nội dung quan tâm: tour, đầu tư, truyền thông..." className="md:col-span-2" />
-              <ContactInput placeholder="Thông điệp của bạn" className="md:col-span-2" as="textarea" />
-            </div>
-
-            <button className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-6 py-3 font-semibold text-white shadow-lg transition hover:-translate-y-0.5">
-              Gửi liên hệ
-              <Icon type="arrow-right" className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-slate-200 bg-slate-950 text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3 md:px-10">
-          <div>
-            <h3 className="text-xl font-bold">Hà Giang Tour</h3>
-            <p className="mt-3 text-sm leading-7 text-white/70">
-              Website giới thiệu định hướng phát triển khu du lịch Sông Nho Quế kết hợp trải nghiệm thiên nhiên, truyền thông số và kết nối khách hàng đa kênh.
-            </p>
-          </div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">Điều hướng</p>
-            <div className="mt-4 grid gap-3 text-sm text-white/80">
-              <a href="#gallery">Thư viện hình ảnh</a>
-              <a href="#tong-quan">Tổng quan dự án</a>
-              <a href="#fanpage">Fanpage Facebook</a>
-              <a href="#lien-he">Liên hệ hợp tác</a>
-            </div>
-          </div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">Kết nối</p>
-            <div className="mt-4 space-y-3 text-sm text-white/80">
-              <p>Facebook: Hà Giang Tour Du Lịch</p>
-              <p>Hotline: 0988 888 888</p>
-              <p>Email: duan@hagiangtourism.vn</p>
-            </div>
-          </div>
-        </div>
-      </footer>
+    <div class="content">
+      <div class="notice"><strong>Chế độ minh họa:</strong> Các cấp thành viên, số tiền và phần thưởng dưới đây chỉ là dữ liệu mẫu. Không nạp tiền hoặc chuyển tiền vào website này.</div>
+      <div class="section-title">Các cấp thành viên</div>
+      <p class="sub">Chọn một thẻ để xem màn hình nhiệm vụ mô phỏng.</p>
+      <div class="vip-list" id="vipList"></div>
+      <div class="footer-note">Website giao diện demo · Không có giao dịch thật</div>
     </div>
-  );
-}
+  </section>
 
-export function __testables__() {
-  return {
-    iconTypes: [
-      "map-pin",
-      "mountain",
-      "sailboat",
-      "users",
-      "phone",
-      "mail",
-      "calendar",
-      "arrow-right",
-      "facebook",
-      "camera",
-      "compass",
-      "badge-check",
-    ],
-    sectionAnchors: ["gallery", "tong-quan", "fanpage", "lien-he"],
-  };
-}
+  <!-- NHIỆM VỤ -->
+  <section class="page" id="task">
+    <div class="header"><button class="back" onclick="showPage('home')">‹</button>NHIỆM VỤ THÀNH VIÊN</div>
+    <div class="panel"><div class="muted">Quỹ tài khoản (dữ liệu mẫu)</div><div class="wallet-amount" id="taskBalance">0 VNĐ</div></div>
+    <div class="task-hero">
+      <h1 id="taskTitle">VIP 1</h1>
+      <p id="taskDescription">Phần thưởng mô phỏng · Nhiệm vụ mẫu trong ngày</p>
+      <div class="stats"><div><strong id="completed">00</strong><span>Hoàn tất<br>trong ngày</span></div><div><strong id="total">15</strong><span>Tổng nhiệm vụ</span></div><div><strong id="pending">15</strong><span>Còn lại</span></div></div>
+    </div>
+    <div class="details"><div><strong>0 VNĐ</strong><span>Thưởng demo</span></div><div><strong>0 VNĐ</strong><span>Khoản tạm giữ demo</span></div><div><strong id="orderCount">15</strong><span>Số nhiệm vụ</span></div><div><strong>0 VNĐ</strong><span>Số dư demo</span></div></div>
+    <div class="content"><button class="primary green-btn" onclick="demoMessage('Đây chỉ là màn hình nhiệm vụ minh họa. Chưa có hệ thống đơn hàng thật.')">XEM NHIỆM VỤ DEMO</button><div class="message" id="taskMessage"></div></div>
+  </section>
+
+  <!-- VÍ DEMO -->
+  <section class="page" id="wallet">
+    <div class="header"><button class="back" onclick="showPage('home')">‹</button>THÔNG TIN VÍ DEMO</div>
+    <div class="panel"><div class="muted">SỐ DƯ MẪU</div><div class="wallet-amount" id="walletBalance">0 VNĐ</div><p class="sub" style="margin:8px 0 0">Số dư chỉ để minh họa giao diện, không đại diện tiền thật.</p></div>
+    <div class="panel">
+      <div class="section-title">Tạo yêu cầu mô phỏng</div>
+      <label class="field-label" for="amount">Số tiền hiển thị (VNĐ)</label>
+      <input id="amount" inputmode="numeric" placeholder="Nhập số tiền mẫu">
+      <div class="amount-grid" id="presets"></div>
+      <button class="primary" onclick="createDemoRequest()">TẠO YÊU CẦU DEMO</button>
+      <div class="message" id="walletMessage"></div>
+      <div class="notice" style="margin:14px 0 0">Không nhập số tài khoản, mật khẩu, mã OTP hoặc thông tin thẻ. Nút này chỉ thêm một dòng dữ liệu demo vào lịch sử trên trình duyệt.</div>
+    </div>
+  </section>
+
+  <!-- LỊCH SỬ -->
+  <section class="page" id="history">
+    <div class="header"><button class="back" onclick="showPage('home')">‹</button>LỊCH SỬ DEMO</div>
+    <div class="panel"><div class="section-title">Yêu cầu gần đây</div><div id="historyList"><p class="sub">Chưa có yêu cầu demo nào.</p></div></div>
+  </section>
+
+  <!-- CÁ NHÂN -->
+  <section class="page" id="profile">
+    <div class="profile-head"><div class="muted" style="color:#d8e2ff">TÀI KHOẢN DEMO</div><strong>Thành viên mẫu</strong><p style="font-size:12px;margin-bottom:0">Cấp độ hiện tại: VIP 2 (minh họa)</p></div>
+    <div class="profile-grid">
+      <button class="profile-link" onclick="showPage('wallet')"><span>💳</span>Ví demo</button>
+      <button class="profile-link" onclick="showPage('history')"><span>🧾</span>Lịch sử demo</button>
+      <button class="profile-link" onclick="demoMessage('Đây là mục thông tin minh họa, chưa kết nối dữ liệu cá nhân.')"><span>👤</span>Thông tin tài khoản</button>
+      <button class="profile-link" onclick="demoMessage('Mã giới thiệu mẫu: DEMO-0001')"><span>🔑</span>Mã giới thiệu demo</button>
+      <button class="profile-link" onclick="showPage('admin')"><span>🛠️</span>Khu vực quản trị demo</button>
+      <button class="profile-link" onclick="demoMessage('Đây là bản demo độc lập, chưa có hỗ trợ trực tuyến.')"><span>☎️</span>Trợ giúp</button>
+    </div>
+    <div class="content"><div class="notice">Không có đăng nhập thật, không thu thập thông tin định danh và không kết nối ngân hàng.</div></div>
+  </section>
+
+  <!-- QUẢN TRỊ DEMO -->
+  <section class="page" id="admin">
+    <div class="admin-top"><div class="topline"><h1>ADMIN DASHBOARD</h1><span class="demo-tag">DEMO ONLY</span></div><p>Bảng điều khiển minh họa · Dữ liệu giả lập trên trang</p></div>
+    <div class="admin-nav"><button class="active" onclick="adminTab(this,'overview')">Tổng quan</button><button onclick="adminTab(this,'members')">Thành viên</button><button onclick="adminTab(this,'requests')">Yêu cầu demo</button></div>
+    <div id="admin-overview">
+      <div class="admin-grid"><div class="metric"><span>Thành viên mẫu</span><strong>128</strong></div><div class="metric"><span>Nhiệm vụ demo</span><strong>64</strong></div><div class="metric"><span>Yêu cầu demo</span><strong id="adminRequestCount">0</strong></div><div class="metric"><span>Giao dịch thật</span><strong>0</strong></div></div>
+      <div class="admin-table"><h3>Hoạt động gần đây</h3><div class="item"><div><strong>Tài khoản DEMO-001</strong><small>Đăng nhập mô phỏng</small></div><span class="status">Mẫu</span></div><div class="item"><div><strong>Tài khoản DEMO-002</strong><small>Hoàn thành nhiệm vụ mẫu</small></div><span class="status">Mẫu</span></div></div>
+    </div>
+    <div id="admin-members" style="display:none"><div class="admin-table"><h3>Danh sách thành viên mẫu</h3><div class="item"><div><strong>DEMO-001 · Nguyễn An</strong><small>Cấp độ VIP 1</small></div><span class="status">Demo</span></div><div class="item"><div><strong>DEMO-002 · Trần Bình</strong><small>Cấp độ VIP 2</small></div><span class="status">Demo</span></div><div class="item"><div><strong>DEMO-003 · Lê Minh</strong><small>Cấp độ VIP 3</small></div><span class="status">Demo</span></div></div></div>
+    <div id="admin-requests" style="display:none"><div class="admin-table"><h3>Yêu cầu do bạn tạo trên trình duyệt</h3><div id="adminRequestList"><p class="sub">Chưa có dữ liệu.</p></div></div></div>
+    <div class="content"><button class="primary green-btn" onclick="showPage('home')">QUAY LẠI TRANG KHÁCH HÀNG</button><div class="notice" style="margin-top:13px">Admin này chỉ trình bày giao diện. Không có quyền quản lý người dùng thật, duyệt/rút tiền hoặc thay đổi số dư.</div></div>
+  </section>
+
+  <nav class="bottom" id="bottomNav">
+    <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span>⌂</span>TRANG CHỦ</button>
+    <button class="nav-btn" data-page="history" onclick="showPage('history')"><span>▤</span>LỊCH SỬ</button>
+    <button class="nav-btn" data-page="task" onclick="showPage('task')"><span>✓</span>NHIỆM VỤ</button>
+    <button class="nav-btn" data-page="wallet" onclick="showPage('wallet')"><span>▣</span>VÍ DEMO</button>
+    <button class="nav-btn" data-page="profile" onclick="showPage('profile')"><span>♙</span>CÁ NHÂN</button>
+  </nav>
+</div>
+<script>
+  // DỮ LIỆU MẪU - KHÔNG PHẢI GIAO DỊCH HOẶC LỢI NHUẬN THẬT
+  const vipData = [
+    {name:'VIP 1',price:'500.000',rate:'1% (mẫu)',orders:15},
+    {name:'VIP 2',price:'7.500.000',rate:'2% (mẫu)',orders:20},
+    {name:'VIP 3',price:'12.500.000',rate:'7% (mẫu)',orders:25},
+    {name:'VIP 4',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
+    {name:'VIP 5',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
+    {name:'VIP 6',price:'Đang cập nhật',rate:'8% (mẫu)',orders:49}
+  ];
+  let demoRequests = [];
+  let currentVip = 1;
+  const money = n => Number(n).toLocaleString('vi-VN') + ' VNĐ';
+
+  const vipList = document.getElementById('vipList');
+  vipData.forEach((v,i)=>{
+    const card=document.createElement('div');
+    card.className='vip';
+    card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>${v.name}</h3><p>Mức hiển thị: ${v.price}</p><p>Thưởng minh họa: ${v.rate}</p><p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu'}</p></div><button class="vip-action" type="button">Xem demo ›</button>`;
+    card.addEventListener('click',()=>showTask(i+1));
+    vipList.appendChild(card);
+  });
+
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+    document.getElementById('bottomNav').style.display=id==='admin'?'none':'grid';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showTask(level){
+    currentVip=level;
+    const v=vipData[level-1];
+    document.getElementById('taskTitle').textContent=v.name;
+    document.getElementById('taskDescription').textContent='Thưởng minh họa: '+v.rate+' · '+(v.orders===null?'Nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu trong ngày');
+    document.getElementById('completed').textContent='00';
+    document.getElementById('total').textContent=v.orders??'—';
+    document.getElementById('pending').textContent=v.orders??'—';
+    document.getElementById('orderCount').textContent=v.orders??'—';
+    document.getElementById('taskMessage').textContent='';
+    showPage('task');
+  }
+  function demoMessage(message){
+    const target=document.getElementById('taskMessage');
+    target.textContent=message;
+    if(!document.getElementById('task').classList.contains('active')) alert(message);
+  }
+  const amount=document.getElementById('amount');
+  const presets=document.getElementById('presets');
+  [100000,200000,300000,500000,1000000,3000000].forEach(value=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=value.toLocaleString('vi-VN');
+    b.addEventListener('click',()=>{
+      amount.value=value.toLocaleString('vi-VN');
+      presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+    });
+    presets.appendChild(b);
+  });
+  amount.addEventListener('input',()=>{
+    const digits=amount.value.replace(/\D/g,'');
+    amount.value=digits?Number(digits).toLocaleString('vi-VN'):'';
+    presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+  });
+  function createDemoRequest(){
+    const value=Number(amount.value.replace(/\D/g,''));
+    const msg=document.getElementById('walletMessage');
+    if(!Number.isSafeInteger(value)||value<=0){msg.textContent='Vui lòng nhập số tiền mẫu hợp lệ.';return;}
+    const request={id:'DEMO-'+String(demoRequests.length+1).padStart(3,'0'),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chỉ là dữ liệu demo'};
+    demoRequests.unshift(request);
+    msg.textContent='Đã thêm yêu cầu mô phỏng vào lịch sử trên trình duyệt. Không có khoản tiền nào được chuyển.';
+    amount.value='';
+    presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+    renderHistory();
+  }
+  function renderHistory(){
+    const markup=demoRequests.length?demoRequests.map(r=>`<div class="item"><div><strong>${r.id}</strong><small>${r.time}</small><small>${r.status}</small></div><div style="font-weight:700;font-size:12px">${money(r.amount)}</div></div>`).join(''):'<p class="sub">Chưa có yêu cầu demo nào.</p>';
+    document.getElementById('historyList').innerHTML=markup;
+    document.getElementById('adminRequestList').innerHTML=markup;
+    document.getElementById('adminRequestCount').textContent=demoRequests.length;
+  }
+  function adminTab(button,tab){
+    document.querySelectorAll('.admin-nav button').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    ['overview','members','requests'].forEach(name=>document.getElementById('admin-'+name).style.display=name===tab?'block':'none');
+  }
+  renderHistory();
+</script>
+</body>
+</html>
