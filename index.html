@@ -14,7 +14,27 @@
     .app{max-width:480px;min-height:100vh;margin:0 auto;background:#fff;position:relative;padding-bottom:86px;box-shadow:0 0 35px #19224a12}
     .page{display:none;min-height:100vh;padding-bottom:95px;background:#f8f9fd}
     .page.active{display:block}
-    .top{padding:20px 17px 25px;color:#fff;background:linear-gradient(135deg,#344acb,#202f8e);border-radius:0 0 24px 24px}
+    
+.top{
+  padding:20px 17px 25px;
+  color:#fff;
+  background:
+    linear-gradient(rgba(15,30,100,.5),rgba(15,30,100,.5)),
+    url("tap-doan.jpg") center / 115% auto no-repeat;
+  background-position:center, 0% center;
+  border-radius:0 0 24px 24px;
+  animation: moveBackground 12s ease-in-out infinite alternate;
+}
+
+@keyframes moveBackground {
+  0% {
+    background-position: center, 0% center;
+  }
+  100% {
+    background-position: center, 100% center;
+  }
+}
+
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .brand{font-size:18px;font-weight:800;letter-spacing:.4px}
     .demo-tag{font-size:10px;background:#ffffff25;border:1px solid #ffffff55;padding:6px 9px;border-radius:30px}
@@ -185,13 +205,13 @@
 <script>
   // DỮ LIỆU  - 
   const vipData = [
-    {name:'VIP 1',price:'500.000',rate:'1% (mẫu)',orders:15},
-    {name:'VIP 2',price:'7.500.000',rate:'2% (mẫu)',orders:20},
-    {name:'VIP 3',price:'12.500.000',rate:'7% (mẫu)',orders:25},
-    {name:'VIP 4',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
-    {name:'VIP 5',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
-    {name:'VIP 6',price:'Đang cập nhật',rate:'8% (mẫu)',orders:49}
-  ];
+  {name:'VIP 1',price:'500.000',rate:'1%',orders:15},
+  {name:'VIP 2',price:'7.500.000',rate:'2%',orders:20},
+  {name:'VIP 3',price:'12.500.000',rate:'7%',orders:25},
+  {name:'VIP 4',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
+  {name:'VIP 5',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
+  {name:'VIP 6',price:'Đang cập nhật',rate:'8%',orders:49}
+];
   let demoRequests = [];
   let currentVip = 1;
   const money = n => Number(n).toLocaleString('vi-VN') + ' VNĐ';
@@ -203,13 +223,24 @@
     card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>${v.name}</h3><p>Mức hiển thị: ${v.price}</p><p>Thưởng minh họa: ${v.rate}</p><p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ '}</p></div><button class="vip-action" type="button">Xem  ›</button>`;
     card.addEventListener('click',()=>showTask(i+1));
     vipList.appendChild(card);
-  });
+ vipData.forEach((v,i)=>{
+  const card=document.createElement('div');
+  card.className='vip';
 
-  function showPage(id){
-    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
-    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
-    document.getElementById('bottomNav').style.display=id==='admin'?'none':'grid';
-    window.scrollTo({top:0,behavior:'smooth'});
+  card.innerHTML=`
+    <div class="vip-icon">🏅</div>
+    <div class="vip-info">
+      <h3>${v.name}</h3>
+      <p>Mức hiển thị: ${v.price}</p>
+      <p>Tỷ lệ thưởng: ${v.rate}</p>
+      <p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ'}</p>
+    </div>
+    <button class="vip-action" type="button">Xem ›</button>
+  `;
+
+  card.addEventListener('click',()=>showTask(i+1));
+  vipList.appendChild(card);
+}););
   }
   function showTask(level){
     currentVip=level;
