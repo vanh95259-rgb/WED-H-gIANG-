@@ -14,7 +14,66 @@
     .app{max-width:480px;min-height:100vh;margin:0 auto;background:#fff;position:relative;padding-bottom:86px;box-shadow:0 0 35px #19224a12}
     .page{display:none;min-height:100vh;padding-bottom:95px;background:#f8f9fd}
     .page.active{display:block}
-    .top{padding:20px 17px 25px;color:#fff;background:linear-gradient(135deg,#344acb,#202f8e);border-radius:0 0 24px 24px}
+    .top{
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      padding:20px 17px 25px;
+      color:#fff;
+      background:#202f8e;
+      border-radius:0 0 24px 24px;
+    }
+    .top-slideshow{
+      position:absolute;
+      inset:0;
+      z-index:-1;
+      overflow:hidden;
+      border-radius:inherit;
+      pointer-events:none;
+    }
+    .top-slide{
+      position:absolute;
+      inset:-8%;
+      opacity:0;
+      background-position:center;
+      background-size:cover;
+      background-repeat:no-repeat;
+      animation:vipSlideFade 30s infinite, vipSlidePan 12s ease-in-out infinite alternate;
+      will-change:opacity,transform;
+    }
+    .top-slide:nth-child(1){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("global-shipping__002.png");
+      animation-delay:0s,0s;
+    }
+    .top-slide:nth-child(2){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("ecommerce-6.webp");
+      animation-delay:-6s,0s;
+    }
+    .top-slide:nth-child(3){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("hình ảnh (1).jfif");
+      animation-delay:-12s,0s;
+    }
+    .top-slide:nth-child(4){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("hình ảnh (2).jfif");
+      animation-delay:-18s,0s;
+    }
+    .top-slide:nth-child(5){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("images.jfif");
+      animation-delay:-24s,0s;
+    }
+    @keyframes vipSlideFade{
+      0%,16%{opacity:1}
+      20%,96%{opacity:0}
+      100%{opacity:1}
+    }
+    @keyframes vipSlidePan{
+      from{transform:translateX(-2%) scale(1.08)}
+      to{transform:translateX(2%) scale(1.08)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .top-slide{animation:none;opacity:0}
+      .top-slide:first-child{opacity:1}
+    }
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .brand{font-size:18px;font-weight:800;letter-spacing:.4px}
     .demo-tag{font-size:10px;background:#ffffff25;border:1px solid #ffffff55;padding:6px 9px;border-radius:30px}
@@ -94,6 +153,13 @@
   <!-- TRANG CHỦ -->
   <section class="page active" id="home">
     <div class="top">
+      <div class="top-slideshow" aria-hidden="true">
+        <div class="top-slide"></div>
+        <div class="top-slide"></div>
+        <div class="top-slide"></div>
+        <div class="top-slide"></div>
+        <div class="top-slide"></div>
+      </div>
       <div class="topline"><div class="brand">◆ MEMBER CENTER</div><div class="demo-tag">BẢN DEMO</div></div>
       <div class="welcome">Xin chào, thành viên</div>
       <div class="balance" id="homeBalance">0 VNĐ</div>
