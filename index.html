@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2439a5">
-  <title> thành viên VIP</title>
+  <title>Demo thành viên VIP</title>
   <style>
     :root{--blue:#293dbb;--green:#118b39;--orange:#f07816;--bg:#f5f6fb;--text:#202435;--muted:#778095;--card:#fff;--line:#e8eaf1;--shadow:0 8px 24px rgba(31,43,90,.08)}
     *{box-sizing:border-box}
@@ -14,27 +14,66 @@
     .app{max-width:480px;min-height:100vh;margin:0 auto;background:#fff;position:relative;padding-bottom:86px;box-shadow:0 0 35px #19224a12}
     .page{display:none;min-height:100vh;padding-bottom:95px;background:#f8f9fd}
     .page.active{display:block}
-    
-.top{
-  padding:20px 17px 25px;
-  color:#fff;
-  background:
-    linear-gradient(rgba(15,30,100,.5),rgba(15,30,100,.5)),
-    url("tap-doan.jpg") center / 115% auto no-repeat;
-  background-position:center, 0% center;
-  border-radius:0 0 24px 24px;
-  animation: moveBackground 12s ease-in-out infinite alternate;
-}
-
-@keyframes moveBackground {
-  0% {
-    background-position: center, 0% center;
-  }
-  100% {
-    background-position: center, 100% center;
-  }
-}
-
+    .top{
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      padding:20px 17px 25px;
+      color:#fff;
+      background:#202f8e;
+      border-radius:0 0 24px 24px;
+    }
+    .top-slideshow{
+      position:absolute;
+      inset:0;
+      z-index:-1;
+      overflow:hidden;
+      border-radius:inherit;
+      pointer-events:none;
+    }
+    .top-slide{
+      position:absolute;
+      inset:-8%;
+      opacity:0;
+      background-position:center;
+      background-size:cover;
+      background-repeat:no-repeat;
+      animation:vipSlideFade 30s infinite, vipSlidePan 12s ease-in-out infinite alternate;
+      will-change:opacity,transform;
+    }
+    .top-slide:nth-child(1){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("global-shipping__002.png");
+      animation-delay:0s,0s;
+    }
+    .top-slide:nth-child(2){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("ecommerce-6.webp");
+      animation-delay:-6s,0s;
+    }
+    .top-slide:nth-child(3){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("hình ảnh (1).jfif");
+      animation-delay:-12s,0s;
+    }
+    .top-slide:nth-child(4){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("hình ảnh (2).jfif");
+      animation-delay:-18s,0s;
+    }
+    .top-slide:nth-child(5){
+      background-image:linear-gradient(rgba(15,30,100,.52),rgba(15,30,100,.52)),url("images.jfif");
+      animation-delay:-24s,0s;
+    }
+    @keyframes vipSlideFade{
+      0%,16%{opacity:1}
+      20%,96%{opacity:0}
+      100%{opacity:1}
+    }
+    @keyframes vipSlidePan{
+      from{transform:translateX(-2%) scale(1.08)}
+      to{transform:translateX(2%) scale(1.08)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .top-slide{animation:none;opacity:0}
+      .top-slide:first-child{opacity:1}
+    }
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .brand{font-size:18px;font-weight:800;letter-spacing:.4px}
     .demo-tag{font-size:10px;background:#ffffff25;border:1px solid #ffffff55;padding:6px 9px;border-radius:30px}
@@ -114,104 +153,111 @@
   <!-- TRANG CHỦ -->
   <section class="page active" id="home">
     <div class="top">
-      <div class="topline"><div class="brand">Tập Đoàn Thương Mại Điện Tử Quốc Tế </div><div class="demo-tag"></div></div>
-      <div class="welcome"> thành viên</div>
+      <div class="top-slideshow" aria-hidden="true">
+        <div class="top-slide"></div>
+        <div class="top-slide"></div>
+        <div class="top-slide"></div>
+        <div class="top-slide"></div>
+        <div class="top-slide"></div>
+      </div>
+      <div class="topline"><div class="brand">◆ MEMBER CENTER</div><div class="demo-tag">BẢN DEMO</div></div>
+      <div class="welcome">Xin chào, thành viên</div>
       <div class="balance" id="homeBalance">0 VNĐ</div>
       <div class="quick">
-        <button onclick="showPage('wallet')"><span class="ico">💳</span>Ví </button>
+        <button onclick="showPage('wallet')"><span class="ico">💳</span>Ví demo</button>
         <button onclick="showPage('wallet')"><span class="ico">➕</span>Tạo yêu cầu</button>
         <button onclick="showPage('history')"><span class="ico">📋</span>Lịch sử</button>
         <button onclick="showPage('profile')"><span class="ico">👤</span>Cá nhân</button>
       </div>
     </div>
     <div class="content">
-      <div class="notice"><strong>:</strong> Tập đoàn thương mại điện tử lớn nhất thế giới hiện nay là Amazon (thành lập năm 1994 tại Mỹ), dẫn đầu cả về quy mô bán lẻ trực tuyến lẫn vốn hóa thị trường tham gia mở cửa hàng hoặc mua cổ  vào Thị trường trọng điểm (như Mỹ, Trung Quốc hay Đông Nam Á).</div>
+      <div class="notice"><strong>Chế độ minh họa:</strong> Các cấp thành viên, số tiền và phần thưởng dưới đây chỉ là dữ liệu mẫu. Không nạp tiền hoặc chuyển tiền vào website này.</div>
       <div class="section-title">Các cấp thành viên</div>
-      <p class="sub">Chọn một thẻ để xem màn hình nhiệm vụ.</p>
+      <p class="sub">Chọn một thẻ để xem màn hình nhiệm vụ mô phỏng.</p>
       <div class="vip-list" id="vipList"></div>
-      <div class="footer-note">Website giao diện·giao dịch thật</div>
+      <div class="footer-note">Website giao diện demo · Không có giao dịch thật</div>
     </div>
   </section>
 
   <!-- NHIỆM VỤ -->
   <section class="page" id="task">
     <div class="header"><button class="back" onclick="showPage('home')">‹</button>NHIỆM VỤ THÀNH VIÊN</div>
-    <div class="panel"><div class="muted">Quỹ tài khoản </div><div class="wallet-amount" id="taskBalance">0 VNĐ</div></div>
+    <div class="panel"><div class="muted">Quỹ tài khoản (dữ liệu mẫu)</div><div class="wallet-amount" id="taskBalance">0 VNĐ</div></div>
     <div class="task-hero">
       <h1 id="taskTitle">VIP 1</h1>
-      <p id="taskDescription">Phần thưởng · Nhiệm vụ trong ngày</p>
+      <p id="taskDescription">Phần thưởng mô phỏng · Nhiệm vụ mẫu trong ngày</p>
       <div class="stats"><div><strong id="completed">00</strong><span>Hoàn tất<br>trong ngày</span></div><div><strong id="total">15</strong><span>Tổng nhiệm vụ</span></div><div><strong id="pending">15</strong><span>Còn lại</span></div></div>
     </div>
-    <div class="details"><div><strong>0 VNĐ</strong><span>Thưởng </span></div><div><strong>0 VNĐ</strong><span>Khoản tạm giữ </span></div><div><strong id="orderCount">15</strong><span>Số nhiệm vụ</span></div><div><strong>0 VNĐ</strong><span>Số dư </span></div></div>
-    <div class="content"><button class="primary green-btn" onclick="demoMessage('MercadoLibre: Dẫn đầu thị trường thương mại điện tử và thanh toán số tại Mỹ Latinh.')">XEM NHIỆM VỤ </button><div class="message" id="taskMessage"></div></div>
+    <div class="details"><div><strong>0 VNĐ</strong><span>Thưởng demo</span></div><div><strong>0 VNĐ</strong><span>Khoản tạm giữ demo</span></div><div><strong id="orderCount">15</strong><span>Số nhiệm vụ</span></div><div><strong>0 VNĐ</strong><span>Số dư demo</span></div></div>
+    <div class="content"><button class="primary green-btn" onclick="demoMessage('Đây chỉ là màn hình nhiệm vụ minh họa. Chưa có hệ thống đơn hàng thật.')">XEM NHIỆM VỤ DEMO</button><div class="message" id="taskMessage"></div></div>
   </section>
 
-  <!-- VÍ Tiền -->
+  <!-- VÍ DEMO -->
   <section class="page" id="wallet">
-    <div class="header"><button class="back" onclick="showPage('home')">‹</button>THÔNG TIN VÍ </div>
-    <div class="panel"><div class="muted">SỐ DƯ </div><div class="wallet-amount" id="walletBalance">0 VNĐ</div><p class="sub" style="margin:8px 0 0">Số dư .</p></div>
+    <div class="header"><button class="back" onclick="showPage('home')">‹</button>THÔNG TIN VÍ DEMO</div>
+    <div class="panel"><div class="muted">SỐ DƯ MẪU</div><div class="wallet-amount" id="walletBalance">0 VNĐ</div><p class="sub" style="margin:8px 0 0">Số dư chỉ để minh họa giao diện, không đại diện tiền thật.</p></div>
     <div class="panel">
-      <div class="section-title"></div>
+      <div class="section-title">Tạo yêu cầu mô phỏng</div>
       <label class="field-label" for="amount">Số tiền hiển thị (VNĐ)</label>
-      <input id="amount" inputmode="numeric" placeholder="Nhập số tiền ">
+      <input id="amount" inputmode="numeric" placeholder="Nhập số tiền mẫu">
       <div class="amount-grid" id="presets"></div>
-      <button class="primary" onclick="createDemoRequest()">TẠO YÊU CẦU </button>
+      <button class="primary" onclick="createDemoRequest()">TẠO YÊU CẦU DEMO</button>
       <div class="message" id="walletMessage"></div>
-      <div class="notice" style="margin:14px 0 0" nhập số tài khoản, mật khẩu, mã OTP hoặc thông tin thẻ. Nút này chỉ thêm một dòng dữ liệu Liên kết vào lịch sử tài khoản khách hàng .</div>
+      <div class="notice" style="margin:14px 0 0">Không nhập số tài khoản, mật khẩu, mã OTP hoặc thông tin thẻ. Nút này chỉ thêm một dòng dữ liệu demo vào lịch sử trên trình duyệt.</div>
     </div>
   </section>
 
   <!-- LỊCH SỬ -->
   <section class="page" id="history">
-    <div class="header"><button class="back" onclick="showPage('home')">‹</button>LỊCH SỬ </div>
-    <div class="panel"><div class="section-title">Yêu cầu gần đây</div><div id="historyList"><p class="sub">Chưa có yêu cầu  nào.</p></div></div>
+    <div class="header"><button class="back" onclick="showPage('home')">‹</button>LỊCH SỬ DEMO</div>
+    <div class="panel"><div class="section-title">Yêu cầu gần đây</div><div id="historyList"><p class="sub">Chưa có yêu cầu demo nào.</p></div></div>
   </section>
 
   <!-- CÁ NHÂN -->
   <section class="page" id="profile">
-    <div class="profile-head"><div class="muted" style="color:#d8e2ff">TÀI KHOẢN </div><strong>Thành viên </strong><p style="font-size:12px;margin-bottom:0">Cấp độ hiện tại: VIP 2 </p></div>
+    <div class="profile-head"><div class="muted" style="color:#d8e2ff">TÀI KHOẢN DEMO</div><strong>Thành viên mẫu</strong><p style="font-size:12px;margin-bottom:0">Cấp độ hiện tại: VIP 2 (minh họa)</p></div>
     <div class="profile-grid">
-      <button class="profile-link" onclick="showPage('wallet')"><span>💳</span>Ví </button>
-      <button class="profile-link" onclick="showPage('history')"><span>🧾</span>Lịch sử </button>
-      <button class="profile-link" onclick="demoMessage('Đây mục thông tin ,  kết nối dữ liệu cá nhân.')"><span>👤</span>Thông tin tài khoản</button>
-      <button class="profile-link" onclick="demoMessage('Mã giới thiệu mẫu: DEMO-0001')"><span>🔑</span>Mã giới thiệu </button>
-      <button class="profile-link" onclick="showPage('admin')"><span>🛠️</span>Khu vực quản trị </button>
-      <button class="profile-link" onclick="demoMessage( có hỗ trợ trực tuyến.')"><span>☎️</span>Trợ giúp</button>
+      <button class="profile-link" onclick="showPage('wallet')"><span>💳</span>Ví demo</button>
+      <button class="profile-link" onclick="showPage('history')"><span>🧾</span>Lịch sử demo</button>
+      <button class="profile-link" onclick="demoMessage('Đây là mục thông tin minh họa, chưa kết nối dữ liệu cá nhân.')"><span>👤</span>Thông tin tài khoản</button>
+      <button class="profile-link" onclick="demoMessage('Mã giới thiệu mẫu: DEMO-0001')"><span>🔑</span>Mã giới thiệu demo</button>
+      <button class="profile-link" onclick="showPage('admin')"><span>🛠️</span>Khu vực quản trị demo</button>
+      <button class="profile-link" onclick="demoMessage('Đây là bản demo độc lập, chưa có hỗ trợ trực tuyến.')"><span>☎️</span>Trợ giúp</button>
     </div>
-    <div class="content"><div class="notice"g.</div></div>
+    <div class="content"><div class="notice">Không có đăng nhập thật, không thu thập thông tin định danh và không kết nối ngân hàng.</div></div>
   </section>
 
-  <!-- QUẢN TRỊ  -->
+  <!-- QUẢN TRỊ DEMO -->
   <section class="page" id="admin">
-    <div class="admin-top"><div class="topline"><h1>ADMIN DASHBOARD</h1><span class="demo-tag"> ONLY</span></div><p>Bảng điều khiển · </p></div>
-    <div class="admin-nav"><button class="active" onclick="adminTab(this,'overview')">Tổng quan</button><button onclick="adminTab(this,'members')">Thành viên</button><button onclick="adminTab(this,'requests')">Yêu cầu </button></div>
+    <div class="admin-top"><div class="topline"><h1>ADMIN DASHBOARD</h1><span class="demo-tag">DEMO ONLY</span></div><p>Bảng điều khiển minh họa · Dữ liệu giả lập trên trang</p></div>
+    <div class="admin-nav"><button class="active" onclick="adminTab(this,'overview')">Tổng quan</button><button onclick="adminTab(this,'members')">Thành viên</button><button onclick="adminTab(this,'requests')">Yêu cầu demo</button></div>
     <div id="admin-overview">
-      <div class="admin-grid"><div class="metric"><span>Thành viên </span><strong>128</strong></div><div class="metric"><span>Nhiệm vụ </span><strong>64</strong></div><div class="metric"><span>Yêu cầu </span><strong id="adminRequestCount">0</strong></div><div class="metric"><span>Giao dịch thật</span><strong>0</strong></div></div>
-      <div class="admin-table"><h3>Hoạt động gần đây</h3><div class="item"><div><strong>Tài khoản DEMO-001</strong><small>Đăng nhập </small></div><span class="status"></span></div><div class="item"><div><strong>Tài khoản DEMO-002</strong><small>Hoàn thành nhiệm vụ </small></div><span class="status"></span></div></div>
+      <div class="admin-grid"><div class="metric"><span>Thành viên mẫu</span><strong>128</strong></div><div class="metric"><span>Nhiệm vụ demo</span><strong>64</strong></div><div class="metric"><span>Yêu cầu demo</span><strong id="adminRequestCount">0</strong></div><div class="metric"><span>Giao dịch thật</span><strong>0</strong></div></div>
+      <div class="admin-table"><h3>Hoạt động gần đây</h3><div class="item"><div><strong>Tài khoản DEMO-001</strong><small>Đăng nhập mô phỏng</small></div><span class="status">Mẫu</span></div><div class="item"><div><strong>Tài khoản DEMO-002</strong><small>Hoàn thành nhiệm vụ mẫu</small></div><span class="status">Mẫu</span></div></div>
     </div>
-    <div id="admin-members" style="display:none"><div class="admin-table"><h3>Danh sách thành viên /h3><div class="item"><div><strong>DEMO-001 · Nguyễn An</strong><small>Cấp độ VIP 1</small></div><span class="status"></span></div><div class="item"><div><strong>DEMO-002 · Trần Bình</strong><small>Cấp độ VIP 2</small></div><span class="status"></span></div><div class="item"><div><strong>DEMO-003 · Lê Minh</strong><small>Cấp độ VIP 3</small></div><span class="status">Demo</span></div></div></div>
+    <div id="admin-members" style="display:none"><div class="admin-table"><h3>Danh sách thành viên mẫu</h3><div class="item"><div><strong>DEMO-001 · Nguyễn An</strong><small>Cấp độ VIP 1</small></div><span class="status">Demo</span></div><div class="item"><div><strong>DEMO-002 · Trần Bình</strong><small>Cấp độ VIP 2</small></div><span class="status">Demo</span></div><div class="item"><div><strong>DEMO-003 · Lê Minh</strong><small>Cấp độ VIP 3</small></div><span class="status">Demo</span></div></div></div>
     <div id="admin-requests" style="display:none"><div class="admin-table"><h3>Yêu cầu do bạn tạo trên trình duyệt</h3><div id="adminRequestList"><p class="sub">Chưa có dữ liệu.</p></div></div></div>
-    <div class="content"><button class="primary green-btn" onclick="showPage('home')">QUAY LẠI TRANG KHÁCH HÀNG</button><div class="notice" style="margin-top:13px">Admin . </div></div>
+    <div class="content"><button class="primary green-btn" onclick="showPage('home')">QUAY LẠI TRANG KHÁCH HÀNG</button><div class="notice" style="margin-top:13px">Admin này chỉ trình bày giao diện. Không có quyền quản lý người dùng thật, duyệt/rút tiền hoặc thay đổi số dư.</div></div>
   </section>
 
   <nav class="bottom" id="bottomNav">
     <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span>⌂</span>TRANG CHỦ</button>
     <button class="nav-btn" data-page="history" onclick="showPage('history')"><span>▤</span>LỊCH SỬ</button>
     <button class="nav-btn" data-page="task" onclick="showPage('task')"><span>✓</span>NHIỆM VỤ</button>
-    <button class="nav-btn" data-page="wallet" onclick="showPage('wallet')"><span>▣</span>VÍ Tiền</button>
+    <button class="nav-btn" data-page="wallet" onclick="showPage('wallet')"><span>▣</span>VÍ DEMO</button>
     <button class="nav-btn" data-page="profile" onclick="showPage('profile')"><span>♙</span>CÁ NHÂN</button>
   </nav>
 </div>
 <script>
-  // DỮ LIỆU  - 
+  // DỮ LIỆU MẪU - KHÔNG PHẢI GIAO DỊCH HOẶC LỢI NHUẬN THẬT
   const vipData = [
-  {name:'VIP 1',price:'500.000',rate:'1%',orders:15},
-  {name:'VIP 2',price:'7.500.000',rate:'2%',orders:20},
-  {name:'VIP 3',price:'12.500.000',rate:'7%',orders:25},
-  {name:'VIP 4',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
-  {name:'VIP 5',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
-  {name:'VIP 6',price:'Đang cập nhật',rate:'8%',orders:49}
-];
+    {name:'VIP 1',price:'500.000',rate:'1% (mẫu)',orders:15},
+    {name:'VIP 2',price:'7.500.000',rate:'2% (mẫu)',orders:20},
+    {name:'VIP 3',price:'12.500.000',rate:'7% (mẫu)',orders:25},
+    {name:'VIP 4',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
+    {name:'VIP 5',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
+    {name:'VIP 6',price:'Đang cập nhật',rate:'8% (mẫu)',orders:49}
+  ];
   let demoRequests = [];
   let currentVip = 1;
   const money = n => Number(n).toLocaleString('vi-VN') + ' VNĐ';
@@ -220,27 +266,16 @@
   vipData.forEach((v,i)=>{
     const card=document.createElement('div');
     card.className='vip';
-    card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>${v.name}</h3><p>Mức hiển thị: ${v.price}</p><p>Thưởng minh họa: ${v.rate}</p><p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ '}</p></div><button class="vip-action" type="button">Xem  ›</button>`;
+    card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>${v.name}</h3><p>Mức hiển thị: ${v.price}</p><p>Thưởng minh họa: ${v.rate}</p><p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu'}</p></div><button class="vip-action" type="button">Xem demo ›</button>`;
     card.addEventListener('click',()=>showTask(i+1));
     vipList.appendChild(card);
- vipData.forEach((v,i)=>{
-  const card=document.createElement('div');
-  card.className='vip';
+  });
 
-  card.innerHTML=`
-    <div class="vip-icon">🏅</div>
-    <div class="vip-info">
-      <h3>${v.name}</h3>
-      <p>Mức hiển thị: ${v.price}</p>
-      <p>Tỷ lệ thưởng: ${v.rate}</p>
-      <p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ'}</p>
-    </div>
-    <button class="vip-action" type="button">Xem ›</button>
-  `;
-
-  card.addEventListener('click',()=>showTask(i+1));
-  vipList.appendChild(card);
-}););
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+    document.getElementById('bottomNav').style.display=id==='admin'?'none':'grid';
+    window.scrollTo({top:0,behavior:'smooth'});
   }
   function showTask(level){
     currentVip=level;
@@ -282,13 +317,13 @@
     if(!Number.isSafeInteger(value)||value<=0){msg.textContent='Vui lòng nhập số tiền mẫu hợp lệ.';return;}
     const request={id:'DEMO-'+String(demoRequests.length+1).padStart(3,'0'),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chỉ là dữ liệu demo'};
     demoRequests.unshift(request);
-    msg.textContent=' lịch sử trên trình duyệt. .';
+    msg.textContent='Đã thêm yêu cầu mô phỏng vào lịch sử trên trình duyệt. Không có khoản tiền nào được chuyển.';
     amount.value='';
     presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
     renderHistory();
   }
   function renderHistory(){
-    const markup=demoRequests.length?demoRequests.map(r=>`<div class="item"><div><strong>${r.id}</strong><small>${r.time}</small><small>${r.status}</small></div><div style="font-weight:700;font-size:12px">${money(r.amount)}</div></div>`).join(''):'<p class="sub">.</p>';
+    const markup=demoRequests.length?demoRequests.map(r=>`<div class="item"><div><strong>${r.id}</strong><small>${r.time}</small><small>${r.status}</small></div><div style="font-weight:700;font-size:12px">${money(r.amount)}</div></div>`).join(''):'<p class="sub">Chưa có yêu cầu demo nào.</p>';
     document.getElementById('historyList').innerHTML=markup;
     document.getElementById('adminRequestList').innerHTML=markup;
     document.getElementById('adminRequestCount').textContent=demoRequests.length;
