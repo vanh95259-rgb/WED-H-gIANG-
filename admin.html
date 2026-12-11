@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị hệ thống | Demo</title>
+<style>
+:root{--navy:#142b4a;--blue:#2455a5;--green:#078b20;--bg:#f4f6fa;--card:#fff;--text:#202938;--muted:#718096;--line:#e5eaf1;--orange:#f28a22;--red:#c93b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#122845,#285da8)}
+.login{width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 60px #07182d55}
+.login h1{margin:0 0 6px;font-size:23px}.muted{color:var(--muted)}.field{display:grid;gap:6px;margin:14px 0}.field label{font-weight:650}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#202938}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:650}.btn.full{width:100%;padding:12px}.btn.green{background:var(--green)}.btn.gray{background:#edf1f6;color:#27364a}.btn.red{background:#b93636}.btn.small{padding:6px 9px;font-size:12px}.login-note{font-size:12px;background:#fff7e9;border:1px solid #f3dfbd;border-radius:9px;padding:10px;margin-top:14px}
+.app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:248px;background:var(--navy);color:#fff;padding:20px 14px;overflow:auto}.brand{font-size:18px;font-weight:800;padding:8px 10px 22px}.brand small{display:block;font-size:11px;color:#b8c8dc;font-weight:500}.nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;margin:3px 0;border:0;border-radius:9px;background:transparent;color:#dce6f2}.nav button.active,.nav button:hover{background:#ffffff1c;color:#fff}.nav .nav-section{font-size:10px;letter-spacing:1px;color:#8fa6c1;padding:18px 12px 5px}.side-foot{margin-top:24px;border-top:1px solid #ffffff25;padding:14px 10px;font-size:12px;color:#b8c8dc}
+.main{margin-left:248px;min-height:100vh}.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:5}.topbar strong{font-size:15px}.userbox{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e7eef9;color:var(--blue);font-weight:800}.content{padding:24px;max-width:1500px;margin:auto}.page-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}.page-title h1{font-size:24px;margin:0}.page-title p{margin:4px 0 0;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 3px 12px #1c355008}.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:25px;font-weight:800;margin-top:6px}.stat-sub{font-size:11px;color:var(--muted);margin-top:3px}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;margin-top:16px;overflow:hidden}.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h2{font-size:15px;margin:0}.panel-body{padding:16px}.toolbar{display:flex;gap:9px;flex-wrap:wrap}.toolbar input,.toolbar select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:150px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #edf0f4}th{font-size:11px;color:var(--muted);background:#fafbfd;text-transform:uppercase;letter-spacing:.3px}td{font-size:13px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1f6;color:#526174;font-size:11px;font-weight:700}.pill.green{background:#e6f6ec;color:#13783a}.pill.orange{background:#fff2df;color:#9a5a0a}.pill.red{background:#fdeaea;color:#a62b2b}.actions{display:flex;gap:6px}.empty{padding:30px;text-align:center;color:var(--muted)}.two{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}.notice{padding:12px;border-radius:9px;background:#fff8e9;color:#80530c;border:1px solid #f1dfb7;font-size:12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid .field{margin:4px 0}.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.mobile-menu{display:none;border:0;background:none;font-size:22px}.hidden{display:none!important}
+@media(max-width:900px){.sidebar{width:215px}.main{margin-left:215px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:650px){.sidebar{transform:translateX(-100%);transition:.2s;z-index:20;width:260px}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:0 14px;height:58px}.mobile-menu{display:block}.content{padding:16px 12px}.grid{gap:9px}.card{padding:13px}.stat-value{font-size:20px}.page-title h1{font-size:20px}.form-grid{grid-template-columns:1fr}.userbox .role-label{display:none}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <form class="login" id="loginForm">
+    <h1>ADMIN CONSOLE</h1><div class="muted">Cổng quản trị demo – môi trường thử nghiệm</div>
+    <div class="field"><label>Tài khoản</label><input id="loginUser" autocomplete="username" value="admin"></div>
+    <div class="field"><label>Mật khẩu demo</label><input id="loginPass" type="password" autocomplete="current-password" value="AdminDemo!2026"></div>
+    <button class="btn full" type="submit">ĐĂNG NHẬP DEMO</button>
+    <div class="login-note"><b>Tài khoản thử nghiệm</b><br>Admin: admin / AdminDemo!2026<br>Nhân viên: staff / StaffDemo!2026<br><br>Đây chỉ là đăng nhập mô phỏng trong trình duyệt, không phải bảo mật dùng cho website thật.</div>
+    <div id="loginError" class="muted" style="margin-top:10px"></div>
+  </form>
+</div>
+<div id="app" class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">CONTROL CENTER<small>QUẢN TRỊ HỆ THỐNG DEMO</small></div>
+  <nav class="nav" id="nav">
+    <div class="nav-section">TỔNG QUAN</div>
+    <button data-page="dashboard" class="active">▦ <span>Tổng quan</span></button>
+    <div class="nav-section">VẬN HÀNH</div>
+    <button data-page="customers">♙ <span>Khách hàng</span></button>
+    <button data-page="deposits">＋ <span>Yêu cầu nạp tiền</span></button>
+    <button data-page="withdrawals">↗ <span>Yêu cầu rút tiền</span></button>
+    <button data-page="orders">▤ <span>Đơn hàng</span></button>
+    <button data-page="products" data-admin-only="1">▧ <span>Sản phẩm</span></button>
+    <button data-page="vip">♛ <span>Cấu hình VIP</span></button>
+    <button data-page="support">✉ <span>Hỗ trợ khách hàng</span></button>
+    <div class="nav-section">HỆ THỐNG</div>
+    <button data-page="reports">▥ <span>Báo cáo</span></button>
+    <button data-page="audit">☷ <span>Nhật ký thao tác</span></button>
+    <button data-page="settings" data-admin-only="1">⚙ <span>Quản trị & cài đặt</span></button>
+  </nav>
+  <div class="side-foot">Dữ liệu minh họa. Không xử lý tiền thật.</div>
+</aside>
+<main class="main">
+  <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" id="menuBtn">☰</button><strong id="topTitle">Tổng quan</strong></div><div class="userbox"><span class="role-label" id="roleLabel"></span><div class="avatar" id="avatar">A</div><button class="btn gray small" id="logoutBtn">Đăng xuất</button></div></header>
+  <div class="content" id="content"></div>
+</main>
+</div>
+<script>
+/* Demo only: localStorage is shared only by pages on the same origin/browser.
+   Never store real passwords, bank credentials, or authorize real payments here. */
+const DB_KEY='demoPlatformDB_v1';
+const seed={
+ customers:[
+  {id:'CUS1001',name:'Nguyễn Minh Anh',phone:'09xx xxx 128',vip:2,status:'Hoạt động',balance:7500000},
+  {id:'CUS1002',name:'Trần Quốc Bảo',phone:'09xx xxx 245',vip:1,status:'Hoạt động',balance:573500},
+  {id:'CUS1003',name:'Lê Thu Hà',phone:'09xx xxx 391',vip:3,status:'Chờ xác minh',balance:12500000}
+ ],
+ deposits:[
+  {id:'DEP001',customerId:'CUS1001',amount:7500000,date:'2026-12-08 10:20',status:'Chờ đối chiếu'},
+  {id:'DEP002',customerId:'CUS1002',amount:573500,date:'2026-12-07 15:42',status:'Đã xác minh'}
+ ],
+ withdrawals:[
+  {id:'WDR001',customerId:'CUS1001',amount:1200000,date:'2026-12-08 11:10',status:'Chờ xử lý'}
+ ],
+ orders:[
+  {id:'ORD001',customerId:'CUS1001',vip:2,amount:250000,date:'2026-12-08 09:30',status:'Đang xử lý'},
+  {id:'ORD002',customerId:'CUS1002',vip:1,amount:100000,date:'2026-12-07 14:15',status:'Hoàn tất'}
+ ],
+ products:[],
+ vip:[
+  {level:1,investment:500000,commission:1,orders:15},
+  {level:2,investment:7500000,commission:2,orders:20},
+  {level:3,investment:12500000,commission:7,orders:25},
+  {level:4,investment:300000000,commission:8,orders:30},
+  {level:5,investment:500000000,commission:9,orders:40},
+  {level:6,investment:1000000000,commission:8,orders:49}
+ ],
+ support:[{id:'SUP001',customerId:'CUS1003',topic:'Hỏi về trạng thái nạp tiền',status:'Mới',date:'2026-12-08'}],
+ audit:[]
+};
+function loadDB(){try{return JSON.parse(localStorage.getItem(DB_KEY))||structuredClone(seed)}catch(e){return JSON.parse(JSON.stringify(seed))}}
+let db=loadDB(), currentUser=null, currentPage='dashboard';
+if(!Array.isArray(db.products)) db.products=[];
+function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db));}
+function money(n){return Number(n||0).toLocaleString('vi-VN')+' ₫'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function log(action,detail){db.audit.unshift({date:new Date().toLocaleString('vi-VN'),user:currentUser?.name||'Demo',action,detail});db.audit=db.audit.slice(0,100);saveDB()}
+function status(s){let cls=/xác minh|Hoàn tất|Đã xử lý|Đã phản hồi|Hoạt động/i.test(s)?'green':/Từ chối|Khóa/i.test(s)?'red':'orange';return `<span class="pill ${cls}">${esc(s)}</span>`}
+function go(page){currentPage=page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('sidebar').classList.remove('open');render()}
+function pageTitle(p){return ({dashboard:'Tổng quan',customers:'Quản lý khách hàng',deposits:'Yêu cầu nạp tiền',withdrawals:'Yêu cầu rút tiền',orders:'Quản lý đơn hàng',products:'Quản lý sản phẩm',vip:'Cấu hình VIP',support:'Hỗ trợ khách hàng',reports:'Báo cáo thống kê',audit:'Nhật ký thao tác',settings:'Quản trị & cài đặt'})[p]||'Quản trị'}
+function panel(title,body,extra=''){return `<section class="panel"><div class="panel-head"><h2>${title}</h2>${extra}</div>${body}</section>`}
+function table(headers,rows){return `<div class="table-wrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||''}</tbody></table></div>`}
+function stat(label,value,sub=''){return `<div class="card"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-sub">${sub}</div></div>`}
+function render(){
+ document.getElementById('topTitle').textContent=pageTitle(currentPage);
+ const c=document.getElementById('content');
+ if(currentPage==='dashboard'){
+  c.innerHTML=`<div class="page-title"><div><h1>Tổng quan</h1><p>Số liệu demo được lưu trong trình duyệt này.</p></div><span class="pill orange">MÔI TRƯỜNG DEMO</span></div>
+  <div class="grid">${stat('Khách hàng',db.customers.length,'Tài khoản mẫu')}${stat('Yêu cầu nạp',db.deposits.length,'Tất cả trạng thái')}${stat('Yêu cầu rút',db.withdrawals.length,'Tất cả trạng thái')}${stat('Đơn hàng',db.orders.length,'Đơn mẫu')}</div>
+  <div class="two">${panel('Giao dịch nạp gần đây',table(['Mã','Khách hàng','Số tiền','Trạng thái'],db.deposits.slice(0,5).map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>${money(x.amount)}</td><td>${status(x.status)}</td></tr>`).join('')))}${panel('Lưu ý vận hành',`<div class="panel-body"><div class="notice">Đây là dữ liệu minh họa. Không có ngân hàng, cổng thanh toán hoặc giao dịch tiền thật nào được kết nối.</div><p class="muted">Chỉ xác nhận giao dịch sau khi đối chiếu bằng chứng thanh toán hợp lệ trong môi trường thật.</p></div>`)}</div>`;
+ }else if(currentPage==='customers'){
+  const rows=db.customers.map(x=>`<tr><td>${x.id}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>VIP ${x.vip}</td><td>${money(x.balance)}</td><td>${status(x.status)}</td><td><button class="btn gray small" onclick="editCustomer('${x.id}')">Sửa demo</button></td></tr>`).join('');
+  c.innerHTML=`<div class="page-title"><div><h1>Khách hàng</h1><p>Quản lý hồ sơ mẫu, cấp VIP và trạng thái.</p></div><button class="btn" onclick="addCustomer()">＋ Thêm mẫu</button></div>${panel('Danh sách khách hàng',`<div class="panel-body"><div class="toolbar"><input id="customerSearch" placeholder="Tìm tên hoặc mã..." oninput="filterRows('customerTable',this.value)"></div></div>${table(['Mã','Họ tên','Điện thoại','Cấp','Số dư demo','Trạng thái','Thao tác'],rows).replace('<table>','<table id="customerTable">')}`)}`;
+ }else if(currentPage==='deposits'||currentPage==='withdrawals'){
+  const key=currentPage==='deposits'?'deposits':'withdrawals', title=currentPage==='deposits'?'Yêu cầu nạp tiền':'Yêu cầu rút tiền';
+  const rows=db[key].map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>${money(x.amount)}</td><td>${esc(x.date)}</td><td>${status(x.status)}</td><td><div class="actions"><button class="btn green small" onclick="setTransaction('${key}','${x.id}','Đã xác minh')">Xác minh demo</button><button class="btn red small" onclick="setTransaction('${key}','${x.id}','Từ chối')">Từ chối</button></div></td></tr>`).join('');
+  c.innerHTML=`<div class="page-title"><div><h1>${title}</h1><p>Chỉ cập nhật trạng thái minh họa, không thực hiện chuyển tiền.</p></div></div>${panel(title,table(['Mã','Khách hàng','Số tiền','Thời gian','Trạng thái','Thao tác'],rows))}`;
+ }else if(currentPage==='orders'){
+  const rows=db.orders.map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>VIP ${x.vip}</td><td>${money(x.amount)}</td><td>${esc(x.date)}</td><td>${status(x.status)}</td><td><button class="btn gray small" onclick="setOrder('${x.id}')">Đổi trạng thái demo</button></td></tr>`).join('');
+  c.innerHTML=`<div class="page-title"><div><h1>Đơn hàng</h1><p>Theo dõi đơn mẫu và lịch sử trạng thái.</p></div></div>${panel('Danh sách đơn hàng',table(['Mã đơn','Khách hàng','Cấp','Giá trị demo','Ngày tạo','Trạng thái','Thao tác'],rows))}`;
+ }else if(currentPage==='products'){
+  const productCards=db.products.map(x=>`<article class="card" style="padding:12px">
+    ${x.image?`<img src="${x.image}" alt="${esc(x.name)}" style="width:100%;height:160px;object-fit:contain;background:#f8fafc;border-radius:9px">`:`<div class="empty" style="height:160px;background:#f8fafc;border-radius:9px">Chưa có ảnh</div>`}
+    <div style="font-weight:750;margin-top:10px">${esc(x.name)}</div>
+    <div style="font-weight:800;color:#b93636;margin:5px 0 10px">${money(x.price)}</div>
+    <div class="actions">
+      <button class="btn gray small" onclick="editProduct('${esc(x.id)}')">Sửa</button>
+      <button class="btn red small" onclick="deleteProduct('${esc(x.id)}')">Xóa</button>
+    </div>
+  </article>`).join('');
+  c.innerHTML=`<div class="page-title"><div><h1>Quản lý sản phẩm</h1><p>Thêm ảnh từ máy tính, nhập tên và giá hiển thị cho sản phẩm demo.</p></div><span class="pill orange">DỮ LIỆU DEMO</span></div>
+  ${panel('Thêm / chỉnh sửa sản phẩm',`<div class="panel-body">
+    <form id="productForm" onsubmit="saveProduct(event)">
+      <input type="hidden" id="productEditId">
+      <div class="form-grid">
+        <div class="field"><label for="productName">Tên sản phẩm</label><input id="productName" maxlength="120" required placeholder="Ví dụ: Samsung Smart TV QLED"></div>
+        <div class="field"><label for="productPrice">Giá hiển thị (VNĐ)</label><input id="productPrice" type="number" min="0" step="1" required placeholder="18900000"></div>
+        <div class="field" style="grid-column:1/-1"><label for="productImageFile">Ảnh sản phẩm từ máy tính</label><input id="productImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="muted" style="font-size:12px;margin-top:5px">Chọn JPG, PNG, WebP hoặc GIF. Ảnh sẽ được thu nhỏ để lưu trong trình duyệt (tối đa 5 MB đầu vào).</div><img id="productImagePreview" class="hidden" alt="Xem trước ảnh sản phẩm" style="display:block;max-width:260px;max-height:190px;object-fit:contain;margin-top:10px;border:1px solid var(--line);border-radius:9px;padding:5px"></div>
+      </div>
+      <div class="form-actions"><button type="button" class="btn gray" onclick="clearProductForm()">Làm mới</button><button type="submit" class="btn green" id="productSaveBtn">＋ Thêm sản phẩm</button></div>
+    </form>
+  </div>`)}
+  ${panel('Danh sách sản phẩm',db.products.length?`<div class="panel-body"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">${productCards}</div></div>`:'<div class="empty">Chưa có sản phẩm. Hãy thêm sản phẩm ở biểu mẫu phía trên.</div>',`<span class="pill">${db.products.length} sản phẩm</span>`)}
+  <div class="notice" style="margin-top:14px">Ảnh và thông tin sản phẩm được lưu trong localStorage của trình duyệt này. Trang thành viên chỉ đọc được cùng dữ liệu khi chạy cùng tên miền và cùng trình duyệt. Không dùng dữ liệu này để tạo đơn hàng hoặc giao dịch tiền thật.</div>`;
+ }else if(currentPage==='vip'){
+  const rows=db.vip.map(x=>`<tr><td>VIP ${x.level}</td><td>${money(x.investment)}</td><td>${x.commission}%</td><td>${x.orders}</td><td><button class="btn gray small" onclick="editVip(${x.level})">Chỉnh sửa</button></td></tr>`).join('');
+  c.innerHTML=`<div class="page-title"><div><h1>Cấu hình VIP</h1><p>Thông số tham khảo từ các ảnh đã cung cấp; cần xác nhận VIP 6 là 8% hay 11% trước khi dùng.</p></div></div>${panel('Sáu cấp thành viên',table(['Cấp','Mức đầu tư tham chiếu','Hoa hồng','Số đơn','Thao tác'],rows))}<div class="notice" style="margin-top:14px">Các mức đầu tư/hoa hồng chỉ là dữ liệu demo, không phải cam kết lợi nhuận hay cơ chế thanh toán.</div>`;
+ }else if(currentPage==='support'){
+  const rows=db.support.map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>${esc(x.topic)}</td><td>${esc(x.date)}</td><td>${status(x.status)}</td><td><button class="btn gray small" onclick="replySupport('${x.id}')">Đánh dấu đã phản hồi</button></td></tr>`).join('');
+  c.innerHTML=`<div class="page-title"><div><h1>Hỗ trợ khách hàng</h1><p>Quản lý yêu cầu hỗ trợ mẫu.</p></div></div>${panel('Phiếu hỗ trợ',table(['Mã','Khách hàng','Nội dung','Ngày','Trạng thái','Thao tác'],rows))}`;
+ }else if(currentPage==='reports'){
+  const dep=db.deposits.reduce((a,x)=>a+(x.status==='Đã xác minh'?x.amount:0),0), wd=db.withdrawals.reduce((a,x)=>a+(x.status==='Đã xử lý'?x.amount:0),0);
+  c.innerHTML=`<div class="page-title"><div><h1>Báo cáo thống kê</h1><p>Tổng hợp từ dữ liệu demo hiện có.</p></div></div><div class="grid">${stat('Tổng nạp đã xác minh',money(dep),'Dữ liệu mẫu')}${stat('Tổng rút đã xử lý',money(wd),'Dữ liệu mẫu')}${stat('Khách hàng',db.customers.length,'')}${stat('Đơn hàng',db.orders.length,'')}</div><div class="notice" style="margin-top:16px">Báo cáo này không phải báo cáo kế toán và không phản ánh tiền thực nhận.</div>`;
+ }else if(currentPage==='audit'){
+  const rows=db.audit.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`).join('');
+  c.innerHTML=`<div class="page-title"><div><h1>Nhật ký thao tác</h1><p>Lưu lại hành động demo của tài khoản quản trị.</p></div></div>${panel('Lịch sử hoạt động',table(['Thời gian','Người thao tác','Hành động','Chi tiết'],rows)||'<div class="empty">Chưa có nhật ký.</div>')}`;
+ }else if(currentPage==='settings'){
+  c.innerHTML=`<div class="page-title"><div><h1>Quản trị & cài đặt</h1><p>Quản lý tài khoản demo và dữ liệu trình duyệt.</p></div></div><div class="two">${panel('Tài khoản demo',`<div class="panel-body"><p><b>Admin:</b> admin</p><p><b>Nhân viên:</b> staff</p><p class="muted">Thông tin đăng nhập demo được ghi trong trang đăng nhập. Không dùng mật khẩu này cho hệ thống thật.</p></div>`)}${panel('Dữ liệu thử nghiệm',`<div class="panel-body"><p>Khôi phục dữ liệu mẫu ban đầu trên trình duyệt hiện tại.</p><button class="btn red" onclick="resetDemo()">Đặt lại dữ liệu demo</button></div>`)}</div>`;
+ }
+}
+let pendingProductImage='';
+function previewProductImage(event){
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Vui lòng chọn tệp hình ảnh.');event.target.value='';return}
+ if(file.size>5*1024*1024){alert('Ảnh vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn.');event.target.value='';return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const maxSide=1200,scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(img.width*scale));
+   canvas.height=Math.max(1,Math.round(img.height*scale));
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   pendingProductImage=canvas.toDataURL('image/jpeg',0.82);
+   const preview=document.getElementById('productImagePreview');
+   preview.src=pendingProductImage;preview.classList.remove('hidden');
+  };
+  img.onerror=()=>alert('Không đọc được ảnh này. Hãy thử tệp JPG hoặc PNG khác.');
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+function clearProductForm(){
+ const form=document.getElementById('productForm');if(!form)return;
+ form.reset();document.getElementById('productEditId').value='';
+ pendingProductImage='';
+ const preview=document.getElementById('productImagePreview');
+ preview.removeAttribute('src');preview.classList.add('hidden');
+ document.getElementById('productSaveBtn').textContent='＋ Thêm sản phẩm';
+}
+function saveProduct(event){
+ event.preventDefault();
+ if(currentUser.role!=='admin'){alert('Chỉ Admin chính được quản lý sản phẩm trong bản demo.');return}
+ const name=document.getElementById('productName').value.trim();
+ const price=Number(document.getElementById('productPrice').value);
+ const editId=document.getElementById('productEditId').value;
+ if(!name||!Number.isFinite(price)||price<0){alert('Vui lòng nhập tên và giá hợp lệ.');return}
+ const old=db.products.find(x=>x.id===editId);
+ const product={id:editId||(crypto.randomUUID?crypto.randomUUID():'PRD'+Date.now()),name,price,image:pendingProductImage||(old?old.image:'')};
+ const previous=db.products;
+ db.products=editId?db.products.map(x=>x.id===editId?product:x):[...db.products,product];
+ try{saveDB();log(editId?'Sửa sản phẩm demo':'Thêm sản phẩm demo',product.name+' – '+money(product.price));}
+ catch(err){db.products=previous;alert('Không lưu được dữ liệu. Có thể bộ nhớ trình duyệt đã đầy; hãy dùng ảnh nhỏ hơn.');return}
+ render();
+}
+function editProduct(id){
+ if(currentUser.role!=='admin'){alert('Chỉ Admin chính được quản lý sản phẩm.');return}
+ const x=db.products.find(p=>p.id===id);if(!x)return;
+ render();
+ document.getElementById('productEditId').value=x.id;
+ document.getElementById('productName').value=x.name;
+ document.getElementById('productPrice').value=x.price;
+ pendingProductImage='';
+ const preview=document.getElementById('productImagePreview');
+ if(x.image){preview.src=x.image;preview.classList.remove('hidden')}
+ document.getElementById('productSaveBtn').textContent='Lưu thay đổi';
+ document.getElementById('productForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function deleteProduct(id){
+ if(currentUser.role!=='admin'){alert('Chỉ Admin chính được quản lý sản phẩm.');return}
+ const x=db.products.find(p=>p.id===id);if(!x)return;
+ if(!confirm('Xóa sản phẩm demo "'+x.name+'"?'))return;
+ db.products=db.products.filter(p=>p.id!==id);
+ log('Xóa sản phẩm demo',x.name);render();
+}
+function customerName(id){return db.customers.find(x=>x.id===id)?.name||id}
+function filterRows(id,q){document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q.toLowerCase())?'':'none')}
+function setTransaction(key,id,next){if(currentUser.role!=='admin'&&next!=='Đã xác minh'){alert('Nhân viên không có quyền từ chối giao dịch trong bản demo.');return}const x=db[key].find(y=>y.id===id);if(!x)return;x.status=next;log('Cập nhật giao dịch',id+' → '+next);render()}
+function setOrder(id){const x=db.orders.find(y=>y.id===id);if(!x)return;x.status=x.status==='Đang xử lý'?'Hoàn tất':'Đang xử lý';log('Cập nhật đơn hàng',id+' → '+x.status);render()}
+function replySupport(id){const x=db.support.find(y=>y.id===id);if(x){x.status='Đã phản hồi';log('Phản hồi hỗ trợ',id);render()}}
+function editCustomer(id){const x=db.customers.find(y=>y.id===id);const v=prompt('Nhập cấp VIP (1–6):',x.vip);if(v===null)return;const n=Number(v);if(!Number.isInteger(n)||n<1||n>6){alert('Cấp VIP không hợp lệ');return}x.vip=n;log('Cập nhật khách hàng',id+' → VIP '+n);render()}
+function addCustomer(){const name=prompt('Tên khách hàng demo:');if(!name)return;const id='CUS'+Date.now().toString().slice(-6);db.customers.push({id,name,phone:'Chưa cập nhật',vip:1,status:'Chờ xác minh',balance:0});log('Tạo khách hàng mẫu',id);render()}
+function editVip(level){if(currentUser.role!=='admin'){alert('Chỉ Admin chính được chỉnh sửa cấu hình VIP.');return}const x=db.vip.find(y=>y.level===level);const commission=prompt('Tỷ lệ hoa hồng demo (%):',x.commission);if(commission===null)return;const n=Number(commission);if(!Number.isFinite(n)||n<0||n>100){alert('Giá trị không hợp lệ');return}x.commission=n;log('Sửa cấu hình VIP','VIP '+level+' → '+n+'%');render()}
+function resetDemo(){if(!confirm('Đặt lại toàn bộ dữ liệu demo trên trình duyệt này?'))return;db=JSON.parse(JSON.stringify(seed));saveDB();log('Khôi phục dữ liệu demo','Đã nạp lại dữ liệu mẫu');render()}
+document.getElementById('loginForm').onsubmit=e=>{e.preventDefault();const u=document.getElementById('loginUser').value,p=document.getElementById('loginPass').value;let role=null;if(u==='admin'&&p==='AdminDemo!2026')role='admin';if(u==='staff'&&p==='StaffDemo!2026')role='staff';if(!role){document.getElementById('loginError').textContent='Tài khoản hoặc mật khẩu demo không đúng.';return}currentUser={role,name:role==='admin'?'Admin chính':'Nhân viên'};document.getElementById('loginView').style.display='none';document.getElementById('app').style.display='block';document.getElementById('roleLabel').textContent=currentUser.name;document.getElementById('avatar').textContent=role==='admin'?'A':'N';document.querySelectorAll('[data-admin-only]').forEach(x=>x.classList.toggle('hidden',role!=='admin'));log('Đăng nhập',currentUser.name);go('dashboard')};
+document.getElementById('logoutBtn').onclick=()=>{currentUser=null;document.getElementById('app').style.display='none';document.getElementById('loginView').style.display='grid'};
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='productImageFile')previewProductImage(e)});
+document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
+saveDB();
+</script>
+</body>
+</html>
