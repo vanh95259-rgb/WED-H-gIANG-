@@ -811,3 +811,108 @@
 </script>
 </body>
 </html>
+BỔ SUNG 2 CHỨC NĂNG: BẮT ĐẦU SĂN ĐƠN + XÁC NHẬN GỬI ĐƠN
+=========================================================
+Bản này chỉ chạy DEMO trên trình duyệt: dùng đơn mẫu, không gửi dữ liệu ra website khác,
+không trừ tiền và không thực hiện thanh toán.
+
+CÁCH CHÈN
+1. Trong <style>, thêm MỤC A trước </style>.
+2. Trong <!-- NHIỆM VỤ -->, thay dòng nút XEM NHIỆM VỤ DEMO hiện tại bằng MỤC B.
+3. Trong <script>, dán MỤC C ngay sau hàm showTask(level){...}.
+4. Lưu file và tải lại trang bằng Ctrl + F5.
+
+MỤC A — CSS
+------------
+.order-box{margin:16px;background:#fff;border-radius:15px;padding:16px;box-shadow:var(--shadow)}
+.order-info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.order-info div{background:#f5f7fc;border-radius:10px;padding:11px}
+.order-info small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.order-info strong{font-size:14px;overflow-wrap:anywhere}
+.order-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.order-actions button{border:0;border-radius:10px;padding:13px 8px;font-weight:800}
+.order-start{background:#118b39;color:#fff}
+.order-stop{background:#eef0f6;color:#3d4660}
+.order-send{width:100%;border:0;border-radius:10px;padding:14px;background:#e56a12;color:#fff;font-weight:800;margin-top:12px}
+.order-send:disabled{opacity:.5}
+.order-status{font-size:12px;padding:10px;border-radius:9px;background:#f0f3fa;color:#48536d;margin-top:10px}
+.order-history{margin-top:12px;font-size:12px;line-height:1.7;color:#59647c;overflow-wrap:anywhere}
+
+MỤC B — HTML thay cho nút XEM NHIỆM VỤ DEMO
+-------------------------------------------
+<div class="order-box">
+  <div class="section-title">Săn đơn hàng</div>
+  <p class="sub">Đơn hàng minh họa để thử chức năng. Không có giao dịch thật.</p>
+  <div class="order-info">
+    <div><small>Mã đơn</small><strong id="huntOrderId">Chưa có đơn</strong></div>
+    <div><small>Giá trị đơn</small><strong id="huntOrderPrice">—</strong></div>
+    <div><small>Tên đơn</small><strong id="huntOrderName">Chưa tìm thấy</strong></div>
+    <div><small>Trạng thái</small><strong id="huntOrderState">Đang chờ</strong></div>
+  </div>
+  <div class="order-actions">
+    <button class="order-start" id="startHuntBtn" type="button" onclick="startHunting()">BẮT ĐẦU SĂN ĐƠN</button>
+    <button class="order-stop" type="button" onclick="stopHunting()">DỪNG SĂN ĐƠN</button>
+  </div>
+  <button class="order-send" id="confirmSendBtn" type="button" onclick="confirmSendDemo()" disabled>XÁC NHẬN GỬI ĐƠN</button>
+  <div class="order-status" id="huntMessage" role="status" aria-live="polite">Nhấn “BẮT ĐẦU SĂN ĐƠN” để tìm đơn mẫu.</div>
+  <div class="order-history" id="huntHistory">Chưa có lịch sử gửi đơn.</div>
+</div>
+<div class="message" id="taskMessage"></div>
+
+MỤC C — JAVASCRIPT
+------------------
+const demoOrderPool = [
+  {id:'DEMO-DH001',name:'Đơn hàng mẫu A',price:12500000},
+  {id:'DEMO-DH002',name:'Đơn hàng mẫu B',price:7500000},
+  {id:'DEMO-DH003',name:'Đơn hàng mẫu C',price:500000}
+];
+let huntIndex = 0;
+let currentHuntOrder = null;
+let huntLog = [];
+
+function updateHuntView(){
+  const order = currentHuntOrder;
+  document.getElementById('huntOrderId').textContent = order ? order.id : 'Chưa có đơn';
+  document.getElementById('huntOrderName').textContent = order ? order.name : 'Chưa tìm thấy';
+  document.getElementById('huntOrderPrice').textContent = order
+    ? Number(order.price).toLocaleString('vi-VN') + ' VNĐ' : '—';
+  document.getElementById('huntOrderState').textContent = order ? order.status : 'Đang chờ';
+  document.getElementById('confirmSendBtn').disabled =
+    !order || order.status !== 'Chờ xác nhận';
+}
+
+function startHunting(){
+  const next = demoOrderPool[huntIndex % demoOrderPool.length];
+  huntIndex++;
+  currentHuntOrder = {...next,status:'Chờ xác nhận'};
+  document.getElementById('huntMessage').textContent =
+    'Đã tìm thấy đơn mẫu. Hãy kiểm tra mã đơn và giá trị trước khi xác nhận.';
+  updateHuntView();
+}
+
+function stopHunting(){
+  document.getElementById('huntMessage').textContent =
+    'Đã dừng tìm đơn. Không có đơn nào được gửi.';
+}
+
+function confirmSendDemo(){
+  if(!currentHuntOrder || currentHuntOrder.status !== 'Chờ xác nhận'){
+    alert('Chưa có đơn hợp lệ đang chờ xác nhận.');
+    return;
+  }
+  const order = currentHuntOrder;
+  const question =
+    'XÁC NHẬN GỬI ĐƠN DEMO?\\n\\n' +
+    'Mã đơn: ' + order.id + '\\n' +
+    'Tên đơn: ' + order.name + '\\n' +
+    'Giá trị hiển thị: ' + Number(order.price).toLocaleString('vi-VN') +
+    ' VNĐ\\n\\nĐây chỉ là thao tác mô phỏng, không gửi dữ liệu ra website khác.';
+  if(!window.confirm(question)) return;
+
+  order.status = 'Đã gửi (DEMO)';
+  huntLog.unshift(new Date().toLocaleString('vi-VN') + ' — ' + order.id + ' — Đã gửi (DEMO)');
+  document.getElementById('huntMessage').textContent =
+    'Hoàn tất thao tác demo. Không có tiền hoặc dữ liệu nào được chuyển.';
+  document.getElementById('huntHistory').textContent = huntLog.join(' | ');
+  updateHuntView();
+}
