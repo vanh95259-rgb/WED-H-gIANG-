@@ -68,6 +68,7 @@
     @media(prefers-reduced-motion:reduce){
       .top-slide{animation:none;opacity:0}
       .top-slide:first-child{opacity:1}
+      .slide-news{animation:none;display:none}
     }
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .brand{font-size:18px;font-weight:800;letter-spacing:.4px}
@@ -77,6 +78,14 @@
     .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:22px}
     .quick button{border:0;border-radius:14px;background:#ffffffed;color:#25378f;padding:12px 3px 10px;font-size:12px;font-weight:700;min-height:79px}
     .quick .ico{display:block;font-size:25px;margin-bottom:7px}
+    .slide-news{margin-top:12px;opacity:0;animation:apecNewsFade 12s infinite;background:#102153a8;border:1px solid #ffffff55;border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.4}
+    .slide-news-commerce{animation:commerceNewsFade 12s infinite}
+    .slide-news a{color:#fff;text-decoration:none;font-weight:700}
+    .slide-news a:hover{text-decoration:underline}
+    .slide-news-commerce ul{margin:5px 0 0;padding-left:17px}
+    .slide-news-commerce li{margin-top:3px}
+    @keyframes apecNewsFade{0%,45%{opacity:0}50%,70%{opacity:1}75%,100%{opacity:0}}
+    @keyframes commerceNewsFade{0%,70%{opacity:0}75%,95%{opacity:1}100%{opacity:0}}
     .content{padding:20px 15px}
     .section-title{font-size:18px;font-weight:800;margin:2px 0 5px}
     .sub{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 17px}
@@ -225,6 +234,16 @@
         <button onclick="showPage('wallet')"><span class="ico">➕</span>Tạo yêu cầu</button>
         <button onclick="showPage('history')"><span class="ico">📋</span>Lịch sử</button>
         <button onclick="showPage('profile')"><span class="ico">👤</span>Cá nhân</button>
+      </div>
+      <div class="slide-news"><a href="https://diendandoanhnghiep.vn/my-trung-quoc-giu-nguyen-trang-thue-quan-cho-hoi-nghi-g20-10188858.html" target="_blank" rel="noopener noreferrer">Tin G20: Mỹ và Trung Quốc giữ nguyên trạng thuế quan</a></div>
+      <div class="slide-news slide-news-commerce">
+        <a href="https://bnews.vn/thuong-mai-dien-tu-truoc-yeu-cau-tang-truong-thuc-chat/467229.html" target="_blank" rel="noopener noreferrer">Thương mại điện tử trước yêu cầu tăng trưởng thực chất</a>
+        <ul>
+          <li>Quy mô năm 2026 hơn 37 tỷ USD, tăng khoảng 21%; 64% doanh nghiệp ứng dụng TMĐT.</li>
+          <li>Thu thuế TMĐT 10 tháng đạt 241.000 tỷ đồng, tăng 42%.</li>
+          <li>Gỡ hơn 118.000 sản phẩm vi phạm, chặn hơn 31.200 gian hàng gian lận.</li>
+        </ul>
+        <small>Theo nội dung bạn cung cấp.</small>
       </div>
     </div>
     <div class="content">
