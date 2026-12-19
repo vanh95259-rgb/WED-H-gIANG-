@@ -91,7 +91,7 @@ function loadDB(){try{return JSON.parse(localStorage.getItem(DB_KEY))||structure
 let db=loadDB(), currentUser=null, currentPage='dashboard';
 if(!Array.isArray(db.products)) db.products=[];
 function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db));}
-function money(n){return Number(n||0).toLocaleString('vi-VN')+' ₫'}
+function money(n){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n)||0)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function log(action,detail){db.audit.unshift({date:new Date().toLocaleString('vi-VN'),user:currentUser?.name||'Demo',action,detail});db.audit=db.audit.slice(0,100);saveDB()}
 function status(s){let cls=/xác minh|Hoàn tất|Đã xử lý|Đã phản hồi|Hoạt động/i.test(s)?'green':/Từ chối|Khóa/i.test(s)?'red':'orange';return `<span class="pill ${cls}">${esc(s)}</span>`}

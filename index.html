@@ -217,7 +217,7 @@
       </div>
       <div class="topline"><div class="brand">◆ MEMBER CENTER</div><div class="demo-tag">BẢN DEMO</div></div>
       <div class="welcome" id="welcomeName">Xin chào, thành viên</div>
-      <div class="balance" id="homeBalance">0 xèng</div>
+      <div class="balance" id="homeBalance">$0</div>
       <div class="quick">
         <button onclick="showPage('wallet')"><span class="ico">💳</span>Ví demo</button>
         <button onclick="showPage('wallet')"><span class="ico">➕</span>Tạo yêu cầu</button>
@@ -226,7 +226,7 @@
       </div>
     </div>
     <div class="content">
-      <div class="notice"><strong>Chế độ minh họa:</strong> Các cấp thành viên, số tiền và phần thưởng dưới đây chỉ là dữ liệu mẫu. Không nạp tiền hoặc chuyển tiền vào website này.</div>
+      <div class="notice"><strong>Chế độ minh họa:</strong> Các khoản tiền hiển thị bằng $ chỉ là số liệu mẫu, giữ nguyên giá trị và không quy đổi VND/USD. Không nạp tiền hoặc chuyển tiền vào website này.</div>
       <div class="section-title">Các cấp thành viên</div>
       <p class="sub">Chọn một thẻ để xem màn hình nhiệm vụ mô phỏng.</p>
       <div class="vip-list" id="vipList"></div>
@@ -237,7 +237,7 @@
   <!-- NHIỆM VỤ -->
   <section class="page" id="task">
     <div class="header"><button class="back" onclick="showPage('home')">‹</button>NHIỆM VỤ THÀNH VIÊN</div>
-    <div class="panel"><div class="muted">Quỹ tài khoản (dữ liệu mẫu)</div><div class="wallet-amount" id="taskBalance">0 xèng</div></div>
+    <div class="panel"><div class="muted">Số dư demo</div><div class="wallet-amount" id="taskBalance">$0</div></div>
     <div class="task-hero">
       <h1 id="taskTitle">VIP 1</h1>
       <p id="taskDescription">Phần thưởng mô phỏng · Nhiệm vụ mẫu trong ngày</p>
@@ -258,10 +258,10 @@
   <!-- VÍ DEMO -->
   <section class="page" id="wallet">
     <div class="header"><button class="back" onclick="showPage('home')">‹</button>THÔNG TIN VÍ DEMO</div>
-    <div class="panel"><div class="muted">SỐ DƯ MẪU</div><div class="wallet-amount" id="walletBalance">0 xèng</div><p class="sub" style="margin:8px 0 0">Số dư chỉ để minh họa giao diện, không đại diện tiền thật.</p></div>
+    <div class="panel"><div class="muted">SỐ DƯ MẪU</div><div class="wallet-amount" id="walletBalance">$0</div><p class="sub" style="margin:8px 0 0">Số dư chỉ để minh họa giao diện, không đại diện tiền thật.</p></div>
     <div class="panel">
       <div class="section-title">Tạo yêu cầu mô phỏng</div>
-      <label class="field-label" for="amount">Số xèng hiển thị</label>
+      <label class="field-label" for="amount">Số tiền demo ($)</label>
       <input id="amount" inputmode="numeric" placeholder="Nhập số tiền mẫu">
       <div class="amount-grid" id="presets"></div>
       <button class="primary" onclick="createDemoRequest()">TẠO YÊU CẦU DEMO</button>
@@ -302,11 +302,11 @@
   const STORE_KEY='vipDemoStoreV1';
   const pad=n=>String(n).padStart(2,'0');
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmt=n=>Number(n).toLocaleString('vi-VN');
-  const money=n=>fmt(n)+' xèng';
+  const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n)||0);
+  const displayVipPrice=value=>{const digits=String(value??'').replace(/\D/g,'');return digits?money(Number(digits)):String(value??'');};
   function defaultStore(){
     const vip={
-      1:{price:'500.000',rate:'1% (mẫu)'},2:{price:'7.500.000',rate:'2% (mẫu)'},3:{price:'12.500.000',rate:'7% (mẫu)'},
+      1:{price:'$500,000',rate:'1% (mẫu)'},2:{price:'$7,500,000',rate:'2% (mẫu)'},3:{price:'$12,500,000',rate:'7% (mẫu)'},
       4:{price:'Đang cập nhật',rate:'Đang cập nhật'},5:{price:'Đang cập nhật',rate:'Đang cập nhật'},6:{price:'Đang cập nhật',rate:'8% (mẫu)'}
     };
     const counts={1:15,2:20,3:25,4:0,5:0,6:49};
@@ -314,7 +314,7 @@
     for(let v=1;v<=6;v++)for(let i=1;i<=counts[v];i++)orders.push({id:id++,vip:v,name:'Đơn hàng VIP '+v+' - #'+pad(i),productId:null,image:'',sent:false});
     return {v:1,balance:0,log:[],wallets:{},vip,products:[],orders,requests:[],nextId:id,reqSeq:0};
   }
-  // Ví xèng riêng cho từng tài khoản: S.wallets[email] = {balance, log}
+  // Ví demo riêng cho từng tài khoản: S.wallets[email] = {balance, log}
   function getWallet(s,email,create){
     if(create){s.wallets=s.wallets||{};return s.wallets[email]||(s.wallets[email]={balance:0,log:[]});}
     return (s.wallets&&s.wallets[email])||{balance:0,log:[]};
@@ -455,7 +455,7 @@
       const count=S.orders.filter(o=>o.vip===n).length;
       const card=document.createElement('div');
       card.className='vip';
-      card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>VIP ${n}</h3><p>Mức hiển thị: ${esc(cfg.price)}</p><p>Thưởng minh họa: ${esc(cfg.rate)}</p><p>${count?count+' nhiệm vụ mẫu':'Số nhiệm vụ đang cập nhật'}</p></div><button class="vip-action" type="button">Xem demo ›</button>`;
+      card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>VIP ${n}</h3><p>Mức hiển thị: ${esc(displayVipPrice(cfg.price))}</p><p>Thưởng minh họa: ${esc(cfg.rate)}</p><p>${count?count+' nhiệm vụ mẫu':'Số nhiệm vụ đang cập nhật'}</p></div><button class="vip-action" type="button">Xem demo ›</button>`;
       card.addEventListener('click',()=>showTask(n));
       vipList.appendChild(card);
     }
