@@ -54,12 +54,24 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
   <div class="content" id="content"></div>
 </main>
 </div>
+<script src="supabase-config.js"></script>
 <script>
 /* Demo only: localStorage is shared only by pages on the same origin/browser.
    Never store real passwords, bank credentials, or authorize real payments here. */
 const DB_KEY='demoPlatformDB_v1';
 const CUSTOMER_STORE_KEY='vipDemoStoreV1';
 const ACCOUNT_STORE_KEY='vipDemoAccountsV2';
+const SUPABASE_URL=window.SUPABASE_CONFIG?.url||'';
+const SUPABASE_KEY=window.SUPABASE_CONFIG?.publishableKey||'';
+async function supabaseRequest(table,options={}){
+ if(!SUPABASE_URL||!SUPABASE_KEY)return null;
+ const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+ if(options.prefer)headers.Prefer=options.prefer;
+ const response=await fetch(SUPABASE_URL+'/rest/v1/'+table+(options.query||''),{method:options.method||'GET',headers,body:options.body?JSON.stringify(options.body):undefined});
+ if(!response.ok)throw new Error('Supabase request failed: '+response.status);
+ if(response.status===204)return null;
+ return response.json();
+}
 const seed={
  customers:[
   {id:'CUS1001',name:'Nguyễn Minh Anh',phone:'09xx xxx 128',vip:2,status:'Hoạt động',balance:7500000},
@@ -92,6 +104,7 @@ const seed={
 function loadDB(){try{return JSON.parse(localStorage.getItem(DB_KEY))||structuredClone(seed)}catch(e){return JSON.parse(JSON.stringify(seed))}}
 let db=loadDB(), currentUser=null, currentPage='dashboard';
 if(!Array.isArray(db.products)) db.products=[];
+let remoteProfiles=[], remoteDeposits=[], remoteOrders=[];
 function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db));}
 function money(n){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n)||0)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -99,34 +112,48 @@ function log(action,detail){db.audit.unshift({date:new Date().toLocaleString('vi
 function status(s){let cls=/xác minh|Hoàn tất|Đã xử lý|Đã phản hồi|Hoạt động/i.test(s)?'green':/Từ chối|Khóa/i.test(s)?'red':'orange';return `<span class="pill ${cls}">${esc(s)}</span>`}
 function loadCustomerProductOrders(){
  const raw=localStorage.getItem(CUSTOMER_STORE_KEY);
- if(!raw)return {orders:[],error:''};
+ const localOrders=[];
+ if(raw){
  try{
   const store=JSON.parse(raw);
-  return {orders:Array.isArray(store.customerOrders)?store.customerOrders:[],error:''};
- }catch(error){return {orders:[],error:'Không đọc được dữ liệu đơn sản phẩm trong bộ nhớ trình duyệt.'}}
+  if(Array.isArray(store.customerOrders))localOrders.push(...store.customerOrders);
+ }catch(error){return {orders:remoteOrders,error:'Không đọc được dữ liệu đơn sản phẩm trong bộ nhớ trình duyệt.'}}
+ }
+ const merged=new Map(localOrders.map(order=>[order.id,order]));
+ remoteOrders.forEach(order=>merged.set(order.id,{id:order.id,email:order.email,productId:order.product_id,productName:order.product_name,price:Number(order.price||0),status:order.status,submittedAt:order.submitted_at}));
+ return {orders:[...merged.values()].sort((a,b)=>String(b.submittedAt||b.submitted_at||'').localeCompare(String(a.submittedAt||a.submitted_at||''))),error:''};
 }
 function loadCustomerDepositRequests(){
  const raw=localStorage.getItem(CUSTOMER_STORE_KEY);
- if(!raw)return [];
+ const local=[];
+ if(raw){
  try{
   const store=JSON.parse(raw);
-  return Array.isArray(store.requests)?store.requests:[];
- }catch(error){return []}
+  if(Array.isArray(store.requests))local.push(...store.requests);
+ }catch(error){}
+ }
+ const merged=new Map(local.map(request=>[request.id,request]));
+ remoteDeposits.forEach(request=>merged.set(request.id,{id:request.id,email:request.email,amount:Number(request.amount||0),time:request.time||new Date(request.created_at).toLocaleString('vi-VN'),status:request.status}));
+ return [...merged.values()].sort((a,b)=>String(b.time).localeCompare(String(a.time)));
 }
 function loadRegisteredAccounts(){
  const raw=localStorage.getItem(ACCOUNT_STORE_KEY);
- if(!raw)return [];
+ const local=[];
+ if(raw){
  try{
   const accounts=JSON.parse(raw);
-  if(!accounts||typeof accounts!=='object')return [];
-  return Object.entries(accounts).map(([email,account],index)=>({
+  if(accounts&&typeof accounts==='object')local.push(...Object.entries(accounts).map(([email,account],index)=>({
    id:'ACC'+String(index+1).padStart(4,'0'),
    email,
    name:account?.name||email,
    status:'Đã đăng ký',
    vip:2
-  }));
- }catch(error){return []}
+  })));
+ }catch(error){}
+ }
+ const merged=new Map(local.map(account=>[account.email,account]));
+ remoteProfiles.forEach(account=>merged.set(account.email,{id:'SUP-'+account.id.slice(0,8),email:account.email,name:account.name,status:'Đã đăng ký',vip:account.vip||2}));
+ return [...merged.values()];
 }
 function go(page){currentPage=page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('sidebar').classList.remove('open');render()}
 function pageTitle(p){return ({dashboard:'Tổng quan',customers:'Quản lý khách hàng',deposits:'Yêu cầu nạp tiền',withdrawals:'Yêu cầu rút tiền',orders:'Quản lý đơn hàng',products:'Quản lý sản phẩm',vip:'Cấu hình VIP',support:'Hỗ trợ khách hàng',reports:'Báo cáo thống kê',audit:'Nhật ký thao tác',settings:'Quản trị & cài đặt'})[p]||'Quản trị'}
@@ -289,6 +316,20 @@ function setTransaction(key,id,next){
   render();
   return;
  }
+ const remoteRequest=remoteDeposits.find(request=>request.id===id);
+ if(remoteRequest){
+  supabaseRequest('deposits',{
+   method:'PATCH',
+   query:'?id=eq.'+encodeURIComponent(id),
+   prefer:'return=minimal',
+   body:{status:next}
+  }).then(()=>{
+   remoteRequest.status=next;
+   log('Cập nhật yêu cầu nạp demo',id+' → '+next);
+   render();
+  }).catch(()=>alert('Không thể cập nhật yêu cầu nạp trên Supabase.'));
+  return;
+ }
  if(key!=='deposits'||!id.startsWith('DEMO-')){alert('Không tìm thấy yêu cầu giao dịch demo.');return}
  const raw=localStorage.getItem(CUSTOMER_STORE_KEY);
  if(!raw){alert('Không tìm thấy dữ liệu ví demo.');return}
@@ -323,6 +364,20 @@ function setOrder(id){const x=db.orders.find(y=>y.id===id);if(!x)return;x.status
 function setCustomerProductOrderStatus(id,next){
  if(currentUser?.role!=='admin'){alert('Chỉ Admin chính được cập nhật đơn sản phẩm demo.');render();return}
  if(!['Đã gửi demo','Đang xử lý demo','Hoàn tất demo','Đã hủy demo'].includes(next)){alert('Trạng thái đơn không hợp lệ.');render();return}
+ const remoteOrder=remoteOrders.find(order=>order.id===id);
+ if(remoteOrder){
+  supabaseRequest('product_orders',{
+   method:'PATCH',
+   query:'?id=eq.'+encodeURIComponent(id),
+   prefer:'return=minimal',
+   body:{status:next}
+  }).then(()=>{
+   remoteOrder.status=next;
+   log('Cập nhật đơn sản phẩm demo',id+' → '+next);
+   render();
+  }).catch(()=>alert('Không thể cập nhật đơn sản phẩm trên Supabase.'));
+  return;
+ }
  const raw=localStorage.getItem(CUSTOMER_STORE_KEY);
  if(!raw){alert('Không tìm thấy đơn trong bộ nhớ trình duyệt này.');render();return}
  let store;
@@ -347,6 +402,21 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='productImageF
 document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
 saveDB();
+async function refreshSupabaseData(){
+ try{
+  const [profiles,deposits,orders]=await Promise.all([
+   supabaseRequest('profiles',{query:'?select=*'}),
+   supabaseRequest('deposits',{query:'?select=*'}),
+   supabaseRequest('product_orders',{query:'?select=*'})
+  ]);
+  if(Array.isArray(profiles))remoteProfiles=profiles;
+  if(Array.isArray(deposits))remoteDeposits=deposits;
+  if(Array.isArray(orders))remoteOrders=orders;
+  if(currentUser)render();
+ }catch(error){}
+}
+refreshSupabaseData();
+setInterval(refreshSupabaseData,5000);
 window.addEventListener('storage',event=>{
  if([CUSTOMER_STORE_KEY,ACCOUNT_STORE_KEY].includes(event.key)&&['orders','deposits','dashboard','customers'].includes(currentPage))render();
 });
