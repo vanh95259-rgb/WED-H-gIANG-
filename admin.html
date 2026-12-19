@@ -59,6 +59,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
    Never store real passwords, bank credentials, or authorize real payments here. */
 const DB_KEY='demoPlatformDB_v1';
 const CUSTOMER_STORE_KEY='vipDemoStoreV1';
+const ACCOUNT_STORE_KEY='vipDemoAccountsV2';
 const seed={
  customers:[
   {id:'CUS1001',name:'Nguyễn Minh Anh',phone:'09xx xxx 128',vip:2,status:'Hoạt động',balance:7500000},
@@ -104,6 +105,29 @@ function loadCustomerProductOrders(){
   return {orders:Array.isArray(store.customerOrders)?store.customerOrders:[],error:''};
  }catch(error){return {orders:[],error:'Không đọc được dữ liệu đơn sản phẩm trong bộ nhớ trình duyệt.'}}
 }
+function loadCustomerDepositRequests(){
+ const raw=localStorage.getItem(CUSTOMER_STORE_KEY);
+ if(!raw)return [];
+ try{
+  const store=JSON.parse(raw);
+  return Array.isArray(store.requests)?store.requests:[];
+ }catch(error){return []}
+}
+function loadRegisteredAccounts(){
+ const raw=localStorage.getItem(ACCOUNT_STORE_KEY);
+ if(!raw)return [];
+ try{
+  const accounts=JSON.parse(raw);
+  if(!accounts||typeof accounts!=='object')return [];
+  return Object.entries(accounts).map(([email,account],index)=>({
+   id:'ACC'+String(index+1).padStart(4,'0'),
+   email,
+   name:account?.name||email,
+   status:'Đã đăng ký',
+   vip:2
+  }));
+ }catch(error){return []}
+}
 function go(page){currentPage=page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('sidebar').classList.remove('open');render()}
 function pageTitle(p){return ({dashboard:'Tổng quan',customers:'Quản lý khách hàng',deposits:'Yêu cầu nạp tiền',withdrawals:'Yêu cầu rút tiền',orders:'Quản lý đơn hàng',products:'Quản lý sản phẩm',vip:'Cấu hình VIP',support:'Hỗ trợ khách hàng',reports:'Báo cáo thống kê',audit:'Nhật ký thao tác',settings:'Quản trị & cài đặt'})[p]||'Quản trị'}
 function panel(title,body,extra=''){return `<section class="panel"><div class="panel-head"><h2>${title}</h2>${extra}</div>${body}</section>`}
@@ -113,15 +137,27 @@ function render(){
  document.getElementById('topTitle').textContent=pageTitle(currentPage);
  const c=document.getElementById('content');
  if(currentPage==='dashboard'){
+  const depositRequests=loadCustomerDepositRequests();
+  const registeredAccounts=loadRegisteredAccounts();
   c.innerHTML=`<div class="page-title"><div><h1>Tổng quan</h1><p>Số liệu demo được lưu trong trình duyệt này.</p></div><span class="pill orange">MÔI TRƯỜNG DEMO</span></div>
-  <div class="grid">${stat('Khách hàng',db.customers.length,'Tài khoản mẫu')}${stat('Yêu cầu nạp',db.deposits.length,'Tất cả trạng thái')}${stat('Yêu cầu rút',db.withdrawals.length,'Tất cả trạng thái')}${stat('Đơn hàng',db.orders.length,'Đơn mẫu')}</div>
+  <div class="grid">${stat('Khách hàng',db.customers.length+registeredAccounts.length,'Tài khoản mẫu và tài khoản đăng ký')}${stat('Yêu cầu nạp',db.deposits.length+depositRequests.length,'Bao gồm yêu cầu từ ví')}${stat('Yêu cầu rút',db.withdrawals.length,'Tất cả trạng thái')}${stat('Đơn hàng',db.orders.length,'Đơn mẫu')}</div>
   <div class="two">${panel('Giao dịch nạp gần đây',table(['Mã','Khách hàng','Số tiền','Trạng thái'],db.deposits.slice(0,5).map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>${money(x.amount)}</td><td>${status(x.status)}</td></tr>`).join('')))}${panel('Lưu ý vận hành',`<div class="panel-body"><div class="notice">Đây là dữ liệu minh họa. Không có ngân hàng, cổng thanh toán hoặc giao dịch tiền thật nào được kết nối.</div><p class="muted">Chỉ xác nhận giao dịch sau khi đối chiếu bằng chứng thanh toán hợp lệ trong môi trường thật.</p></div>`)}</div>`;
  }else if(currentPage==='customers'){
-  const rows=db.customers.map(x=>`<tr><td>${x.id}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>VIP ${x.vip}</td><td>${money(x.balance)}</td><td>${status(x.status)}</td><td><button class="btn gray small" onclick="editCustomer('${x.id}')">Sửa demo</button></td></tr>`).join('');
-  c.innerHTML=`<div class="page-title"><div><h1>Khách hàng</h1><p>Quản lý hồ sơ mẫu, cấp VIP và trạng thái.</p></div><button class="btn" onclick="addCustomer()">＋ Thêm mẫu</button></div>${panel('Danh sách khách hàng',`<div class="panel-body"><div class="toolbar"><input id="customerSearch" placeholder="Tìm tên hoặc mã..." oninput="filterRows('customerTable',this.value)"></div></div>${table(['Mã','Họ tên','Điện thoại','Cấp','Số dư demo','Trạng thái','Thao tác'],rows).replace('<table>','<table id="customerTable">')}`)}`;
+  const registeredAccounts=loadRegisteredAccounts();
+  const rows=db.customers.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>VIP ${x.vip}</td><td>${money(x.balance)}</td><td>${status(x.status)}</td><td><button class="btn gray small" onclick="editCustomer('${x.id}')">Sửa demo</button></td></tr>`).join('');
+  const accountRows=registeredAccounts.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>VIP ${x.vip}</td><td>${money(0)}</td><td>${status(x.status)}</td><td><span class="pill green">Tài khoản mới</span></td></tr>`).join('');
+  c.innerHTML=`<div class="page-title"><div><h1>Khách hàng</h1><p>Quản lý hồ sơ mẫu và tài khoản mới đăng ký.</p></div><button class="btn" onclick="addCustomer()">＋ Thêm mẫu</button></div>${panel('Tài khoản đã đăng ký',registeredAccounts.length?table(['Mã','Họ tên','Email','Cấp','Số dư demo','Trạng thái','Loại'],accountRows):'<div class="empty">Chưa có tài khoản nào đăng ký trên trình duyệt này.</div>',`<span class="pill">${registeredAccounts.length} tài khoản</span>`)}${panel('Hồ sơ khách hàng mẫu',`<div class="panel-body"><div class="toolbar"><input id="customerSearch" placeholder="Tìm tên hoặc mã..." oninput="filterRows('customerTable',this.value)"></div></div>${table(['Mã','Họ tên','Điện thoại','Cấp','Số dư demo','Trạng thái','Thao tác'],rows).replace('<table>','<table id="customerTable">')}`)}`;
  }else if(currentPage==='deposits'||currentPage==='withdrawals'){
   const key=currentPage==='deposits'?'deposits':'withdrawals', title=currentPage==='deposits'?'Yêu cầu nạp tiền':'Yêu cầu rút tiền';
-  const rows=db[key].map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>${money(x.amount)}</td><td>${esc(x.date)}</td><td>${status(x.status)}</td><td><div class="actions"><button class="btn green small" onclick="setTransaction('${key}','${x.id}','Đã xác minh')">Xác minh demo</button><button class="btn red small" onclick="setTransaction('${key}','${x.id}','Từ chối')">Từ chối</button></div></td></tr>`).join('');
+  let rows;
+  if(currentPage==='deposits'){
+   const fromDb=db.deposits.map(x=>({id:x.id,account:customerName(x.customerId),amount:x.amount,date:x.date,status:x.status}));
+   const fromWallet=loadCustomerDepositRequests().map(x=>({id:x.id,account:x.email||'Tài khoản khách',amount:x.amount,date:x.time,status:x.status}));
+   const deposits=[...fromWallet,...fromDb];
+   rows=deposits.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.account)}</td><td>${money(x.amount)}</td><td>${esc(x.date)}</td><td>${status(x.status)}</td><td><div class="actions"><button class="btn green small" onclick="setTransaction('deposits','${esc(x.id)}','Đã xác minh')">Xác minh demo</button><button class="btn red small" onclick="setTransaction('deposits','${esc(x.id)}','Từ chối')">Từ chối</button></div></td></tr>`).join('');
+  }else{
+   rows=db[key].map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>${money(x.amount)}</td><td>${esc(x.date)}</td><td>${status(x.status)}</td><td><div class="actions"><button class="btn green small" onclick="setTransaction('${key}','${x.id}','Đã xác minh')">Xác minh demo</button><button class="btn red small" onclick="setTransaction('${key}','${x.id}','Từ chối')">Từ chối</button></div></td></tr>`).join('');
+  }
   c.innerHTML=`<div class="page-title"><div><h1>${title}</h1><p>Chỉ cập nhật trạng thái minh họa, không thực hiện chuyển tiền.</p></div></div>${panel(title,table(['Mã','Khách hàng','Số tiền','Thời gian','Trạng thái','Thao tác'],rows))}`;
  }else if(currentPage==='orders'){
   const rows=db.orders.map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>VIP ${x.vip}</td><td>${money(x.amount)}</td><td>${esc(x.date)}</td><td>${status(x.status)}</td><td><button class="btn gray small" onclick="setOrder('${x.id}')">Đổi trạng thái demo</button></td></tr>`).join('');
@@ -243,7 +279,46 @@ function deleteProduct(id){
 }
 function customerName(id){return db.customers.find(x=>x.id===id)?.name||id}
 function filterRows(id,q){document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q.toLowerCase())?'':'none')}
-function setTransaction(key,id,next){if(currentUser.role!=='admin'&&next!=='Đã xác minh'){alert('Nhân viên không có quyền từ chối giao dịch trong bản demo.');return}const x=db[key].find(y=>y.id===id);if(!x)return;x.status=next;log('Cập nhật giao dịch',id+' → '+next);render()}
+function setTransaction(key,id,next){
+ if(currentUser.role!=='admin'&&next!=='Đã xác minh'){alert('Nhân viên không có quyền từ chối giao dịch trong bản demo.');return}
+ const localTransaction=db[key].find(y=>y.id===id);
+ if(localTransaction){
+  localTransaction.status=next;
+  saveDB();
+  log('Cập nhật giao dịch',id+' → '+next);
+  render();
+  return;
+ }
+ if(key!=='deposits'||!id.startsWith('DEMO-')){alert('Không tìm thấy yêu cầu giao dịch demo.');return}
+ const raw=localStorage.getItem(CUSTOMER_STORE_KEY);
+ if(!raw){alert('Không tìm thấy dữ liệu ví demo.');return}
+ let store;
+ try{store=JSON.parse(raw)}catch(error){alert('Không đọc được dữ liệu ví demo.');return}
+ const request=Array.isArray(store.requests)?store.requests.find(y=>y.id===id):null;
+ if(!request){alert('Không tìm thấy yêu cầu nạp demo.');return}
+ if(request.status==='Đã xác minh'&&next==='Đã xác minh'){render();return}
+ const previousStatus=request.status;
+ request.status=next;
+ if(next==='Đã xác minh'){
+  store.wallets=store.wallets||{};
+  const wallet=store.wallets[request.email]||(store.wallets[request.email]={balance:0,log:[]});
+  wallet.balance=Number(wallet.balance||0)+Number(request.amount||0);
+  wallet.log=wallet.log||[];
+  wallet.log.unshift({id,amount:Number(request.amount||0),time:new Date().toLocaleString('vi-VN'),status:'Đã xác minh'});
+ }else if(previousStatus==='Đã xác minh'&&next==='Từ chối'){
+  store.wallets=store.wallets||{};
+  const wallet=store.wallets[request.email];
+  if(wallet){
+   wallet.balance=Math.max(0,Number(wallet.balance||0)-Number(request.amount||0));
+   wallet.log=wallet.log||[];
+   wallet.log.unshift({id,amount:-Number(request.amount||0),time:new Date().toLocaleString('vi-VN'),status:'Đã hủy xác minh'});
+  }
+ }
+ try{localStorage.setItem(CUSTOMER_STORE_KEY,JSON.stringify(store))}
+ catch(error){alert('Không lưu được kết quả duyệt nạp demo.');return}
+ log('Cập nhật yêu cầu nạp demo',id+' → '+next);
+ render();
+}
 function setOrder(id){const x=db.orders.find(y=>y.id===id);if(!x)return;x.status=x.status==='Đang xử lý'?'Hoàn tất':'Đang xử lý';log('Cập nhật đơn hàng',id+' → '+x.status);render()}
 function setCustomerProductOrderStatus(id,next){
  if(currentUser?.role!=='admin'){alert('Chỉ Admin chính được cập nhật đơn sản phẩm demo.');render();return}
@@ -272,7 +347,9 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='productImageF
 document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
 saveDB();
-window.addEventListener('storage',event=>{if(event.key===CUSTOMER_STORE_KEY&&currentPage==='orders')render()});
+window.addEventListener('storage',event=>{
+ if([CUSTOMER_STORE_KEY,ACCOUNT_STORE_KEY].includes(event.key)&&['orders','deposits','dashboard','customers'].includes(currentPage))render();
+});
 </script>
 </body>
 </html>

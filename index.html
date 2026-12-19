@@ -685,16 +685,19 @@
     if(!Number.isSafeInteger(value)||value<=0){msg.textContent='Vui lòng nhập số tiền mẫu hợp lệ.';return;}
     S=loadStore();
     S.reqSeq=(S.reqSeq||0)+1;
-    S.requests.unshift({id:'DEMO-'+String(S.reqSeq).padStart(3,'0'),email:curEmail(),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chỉ là dữ liệu demo'});
-    saveStore(S);
-    msg.textContent='Đã thêm yêu cầu mô phỏng vào lịch sử trên trình duyệt. Không có khoản tiền nào được chuyển.';
+    const request={id:'DEMO-'+String(S.reqSeq).padStart(3,'0'),email:curEmail(),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chờ đối chiếu'};
+    S.requests.unshift(request);
+    if(!saveStore(S)){S.requests.shift();S.reqSeq=Math.max(0,(S.reqSeq||1)-1);msg.textContent='Không thể gửi yêu cầu demo. Vui lòng thử lại.';return;}
+    msg.textContent='Đã gửi yêu cầu nạp demo. Admin có thể xem và duyệt trong trang quản trị.';
     amount.value='';
     presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
     renderHistory();
   }
   function renderHistory(){
-    $('historyList').innerHTML=S.requests.length
-      ?S.requests.map(r=>`<div class="item"><div><strong>${esc(r.id)}</strong><small>${esc(r.time)}</small><small>${esc(r.status)}</small></div><div style="font-weight:700;font-size:12px">${money(r.amount)}</div></div>`).join('')
+    const email=curEmail();
+    const requests=S.requests.filter(r=>r.email===email);
+    $('historyList').innerHTML=requests.length
+      ?requests.map(r=>`<div class="item"><div><strong>${esc(r.id)}</strong><small>${esc(r.time)}</small><small>${esc(r.status)}</small></div><div style="font-weight:700;font-size:12px">${money(r.amount)}</div></div>`).join('')
       :'<p class="sub">Chưa có yêu cầu demo nào.</p>';
   }
 
