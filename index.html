@@ -133,17 +133,13 @@
     .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:76px;background:#118b39;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;color:white;z-index:10;box-shadow:0 -5px 18px #00000012}
     .nav-btn{border:0;background:none;color:#e4f5e8;font-size:10px;font-weight:700;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
     .nav-btn span{font-size:23px}.nav-btn.active{color:#fff;background:#ffffff18}
-    .admin-top{background:#171e36;color:#fff;padding:22px 18px}
-    .admin-top h1{font-size:21px;margin:0 0 5px}.admin-top p{font-size:12px;color:#c5cbe0;margin:0}
-    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px}
-    .metric{background:#fff;border-radius:14px;padding:16px;box-shadow:var(--shadow)}
-    .metric span{font-size:11px;color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:8px}
-    .admin-table{margin:15px;background:white;border-radius:14px;padding:15px;box-shadow:var(--shadow);overflow:hidden}
-    .admin-table h3{font-size:15px;margin:0 0 8px}
-    .admin-table .item{font-size:12px}
-    .admin-nav{display:flex;gap:8px;padding:14px 15px 0;flex-wrap:wrap}
-    .admin-nav button{border:1px solid #dce0e9;border-radius:20px;background:#fff;padding:8px 12px;font-size:11px}
-    .admin-nav button.active{background:#273aa2;color:#fff;border-color:#273aa2}
+    .order-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .thumb{width:44px;height:44px;border-radius:9px;object-fit:cover;background:#eef0f6;flex:none}
+    .thumb.ph{display:flex;align-items:center;justify-content:center;font-size:20px}
+    .prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+    .prod-card{border:1px solid var(--line);border-radius:12px;padding:8px;font-size:12px}
+    .prod-card img,.prod-card .ph-big{width:100%;height:92px;object-fit:cover;border-radius:9px;background:#eef0f6;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:7px}
+    .prod-card strong{display:block;font-size:12px}.prod-card small{color:var(--muted);font-size:11px}
     .footer-note{text-align:center;color:#9aa1b2;font-size:10px;padding:18px}
 
     .auth-wrap{min-height:100vh;padding:28px 18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#172b75,#293dbb 55%,#118b39)}
@@ -169,7 +165,9 @@
     .send-order-btn:disabled{background:#aab3ad;cursor:not-allowed}
 
     @media(min-width:700px){body{padding:22px 0}.app{border-radius:22px;overflow:hidden;min-height:calc(100vh - 44px)}.bottom{bottom:22px;border-radius:0 0 22px 22px}}
-  </style>
+    .pw{position:relative}.pw input{padding-right:48px}
+  .pw .eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:19px;line-height:1;padding:8px 9px;cursor:pointer;width:auto}
+</style>
 </head>
 <body>
 <div class="app">
@@ -219,7 +217,7 @@
       </div>
       <div class="topline"><div class="brand">◆ MEMBER CENTER</div><div class="demo-tag">BẢN DEMO</div></div>
       <div class="welcome" id="welcomeName">Xin chào, thành viên</div>
-      <div class="balance" id="homeBalance">0 VNĐ</div>
+      <div class="balance" id="homeBalance">0 xèng</div>
       <div class="quick">
         <button onclick="showPage('wallet')"><span class="ico">💳</span>Ví demo</button>
         <button onclick="showPage('wallet')"><span class="ico">➕</span>Tạo yêu cầu</button>
@@ -239,29 +237,30 @@
   <!-- NHIỆM VỤ -->
   <section class="page" id="task">
     <div class="header"><button class="back" onclick="showPage('home')">‹</button>NHIỆM VỤ THÀNH VIÊN</div>
-    <div class="panel"><div class="muted">Quỹ tài khoản (dữ liệu mẫu)</div><div class="wallet-amount" id="taskBalance">0 VNĐ</div></div>
+    <div class="panel"><div class="muted">Quỹ tài khoản (dữ liệu mẫu)</div><div class="wallet-amount" id="taskBalance">0 xèng</div></div>
     <div class="task-hero">
       <h1 id="taskTitle">VIP 1</h1>
       <p id="taskDescription">Phần thưởng mô phỏng · Nhiệm vụ mẫu trong ngày</p>
       <div class="stats"><div><strong id="completed">00</strong><span>Hoàn tất<br>trong ngày</span></div><div><strong id="total">15</strong><span>Tổng nhiệm vụ</span></div><div><strong id="pending">15</strong><span>Còn lại</span></div></div>
     </div>
-    <div class="details"><div><strong>0 VNĐ</strong><span>Thưởng demo</span></div><div><strong>0 VNĐ</strong><span>Khoản tạm giữ demo</span></div><div><strong id="orderCount">15</strong><span>Số nhiệm vụ</span></div><div><strong>0 VNĐ</strong><span>Số dư demo</span></div></div>
+    <div class="details"><div><strong>0 xèng</strong><span>Thưởng demo</span></div><div><strong>0 xèng</strong><span>Khoản tạm giữ demo</span></div><div><strong id="orderCount">15</strong><span>Số nhiệm vụ</span></div><div><strong id="taskDemoBalance">0 xèng</strong><span>Số dư demo</span></div></div>
     <div class="content">
       <button class="primary green-btn" onclick="demoMessage('Đây chỉ là màn hình nhiệm vụ minh họa. Chưa có hệ thống đơn hàng thật.')">XEM NHIỆM VỤ DEMO</button>
       <div class="section-title" style="margin-top:20px">DANH SÁCH ĐƠN HÀNG</div>
-      <p class="sub">VIP 1 có tổng cộng 15 đơn hàng demo.</p>
+      <p class="sub" id="taskSub"></p>
     </div>
     <div class="order-list" id="orderList"></div>
+    <div class="order-list" id="productBox" style="display:none"><div class="section-title" style="font-size:15px">Sản phẩm của cấp này</div><div class="prod-grid" id="productGrid"></div></div>
     <div class="content"><div class="message" id="taskMessage" role="status" aria-live="polite"></div></div>
   </section>
 
   <!-- VÍ DEMO -->
   <section class="page" id="wallet">
     <div class="header"><button class="back" onclick="showPage('home')">‹</button>THÔNG TIN VÍ DEMO</div>
-    <div class="panel"><div class="muted">SỐ DƯ MẪU</div><div class="wallet-amount" id="walletBalance">0 VNĐ</div><p class="sub" style="margin:8px 0 0">Số dư chỉ để minh họa giao diện, không đại diện tiền thật.</p></div>
+    <div class="panel"><div class="muted">SỐ DƯ MẪU</div><div class="wallet-amount" id="walletBalance">0 xèng</div><p class="sub" style="margin:8px 0 0">Số dư chỉ để minh họa giao diện, không đại diện tiền thật.</p></div>
     <div class="panel">
       <div class="section-title">Tạo yêu cầu mô phỏng</div>
-      <label class="field-label" for="amount">Số tiền hiển thị (VNĐ)</label>
+      <label class="field-label" for="amount">Số xèng hiển thị</label>
       <input id="amount" inputmode="numeric" placeholder="Nhập số tiền mẫu">
       <div class="amount-grid" id="presets"></div>
       <button class="primary" onclick="createDemoRequest()">TẠO YÊU CẦU DEMO</button>
@@ -284,23 +283,9 @@
       <button class="profile-link" onclick="showPage('history')"><span>🧾</span>Lịch sử demo</button>
       <button class="profile-link" onclick="demoMessage('Đây là mục thông tin minh họa, chưa kết nối dữ liệu cá nhân.')"><span>👤</span>Thông tin tài khoản</button>
       <button class="profile-link" onclick="demoMessage('Mã giới thiệu mẫu: DEMO-0001')"><span>🔑</span>Mã giới thiệu demo</button>
-      <button class="profile-link" onclick="showPage('admin')"><span>🛠️</span>Khu vực quản trị demo</button>
       <button class="profile-link" onclick="demoMessage('Đây là bản demo độc lập, chưa có hỗ trợ trực tuyến.')"><span>☎️</span>Trợ giúp</button>
     </div>
     <div class="content"><div class="notice">Tài khoản chỉ dùng để minh họa trên trình duyệt hiện tại; chưa có máy chủ xác thực.</div><button class="logout-btn" type="button" onclick="logoutDemo()">ĐĂNG XUẤT</button></div>
-  </section>
-
-  <!-- QUẢN TRỊ DEMO -->
-  <section class="page" id="admin">
-    <div class="admin-top"><div class="topline"><h1>ADMIN DASHBOARD</h1><span class="demo-tag">DEMO ONLY</span></div><p>Bảng điều khiển minh họa · Dữ liệu giả lập trên trang</p></div>
-    <div class="admin-nav"><button class="active" onclick="adminTab(this,'overview')">Tổng quan</button><button onclick="adminTab(this,'members')">Thành viên</button><button onclick="adminTab(this,'requests')">Yêu cầu demo</button></div>
-    <div id="admin-overview">
-      <div class="admin-grid"><div class="metric"><span>Thành viên mẫu</span><strong>128</strong></div><div class="metric"><span>Nhiệm vụ demo</span><strong>64</strong></div><div class="metric"><span>Yêu cầu demo</span><strong id="adminRequestCount">0</strong></div><div class="metric"><span>Giao dịch thật</span><strong>0</strong></div></div>
-      <div class="admin-table"><h3>Hoạt động gần đây</h3><div class="item"><div><strong>Tài khoản DEMO-001</strong><small>Đăng nhập mô phỏng</small></div><span class="status">Mẫu</span></div><div class="item"><div><strong>Tài khoản DEMO-002</strong><small>Hoàn thành nhiệm vụ mẫu</small></div><span class="status">Mẫu</span></div></div>
-    </div>
-    <div id="admin-members" style="display:none"><div class="admin-table"><h3>Danh sách thành viên mẫu</h3><div class="item"><div><strong>DEMO-001 · Nguyễn An</strong><small>Cấp độ VIP 1</small></div><span class="status">Demo</span></div><div class="item"><div><strong>DEMO-002 · Trần Bình</strong><small>Cấp độ VIP 2</small></div><span class="status">Demo</span></div><div class="item"><div><strong>DEMO-003 · Lê Minh</strong><small>Cấp độ VIP 3</small></div><span class="status">Demo</span></div></div></div>
-    <div id="admin-requests" style="display:none"><div class="admin-table"><h3>Yêu cầu do bạn tạo trên trình duyệt</h3><div id="adminRequestList"><p class="sub">Chưa có dữ liệu.</p></div></div></div>
-    <div class="content"><button class="primary green-btn" onclick="showPage('home')">QUAY LẠI TRANG KHÁCH HÀNG</button><div class="notice" style="margin-top:13px">Admin này chỉ trình bày giao diện. Không có quyền quản lý người dùng thật, duyệt/rút tiền hoặc thay đổi số dư.</div></div>
   </section>
 
   <nav class="bottom" id="bottomNav" style="display:none">
@@ -312,39 +297,88 @@
   </nav>
 </div>
 <script>
-  // DỮ LIỆU MẪU - KHÔNG PHẢI GIAO DỊCH HOẶC LỢI NHUẬN THẬT
-  const vipData = [
-    {name:'VIP 1',price:'500.000',rate:'1% (mẫu)',orders:15},
-    {name:'VIP 2',price:'7.500.000',rate:'2% (mẫu)',orders:20},
-    {name:'VIP 3',price:'12.500.000',rate:'7% (mẫu)',orders:25},
-    {name:'VIP 4',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
-    {name:'VIP 5',price:'Đang cập nhật',rate:'Đang cập nhật',orders:null},
-    {name:'VIP 6',price:'Đang cập nhật',rate:'8% (mẫu)',orders:49}
-  ];
-  let demoRequests = [];
-  let currentVip = 1;
-  const vip1Orders = Array.from({length:15}, (_,i) => ({id:i+1, sent:false}));
-  const money = n => Number(n).toLocaleString('vi-VN') + ' VNĐ';
+  // ===== KHO DỮ LIỆU DÙNG CHUNG (index.html và admin.html cùng đọc/ghi khóa này) =====
+  const STORE_KEY='vipDemoStoreV1';
+  const pad=n=>String(n).padStart(2,'0');
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt=n=>Number(n).toLocaleString('vi-VN');
+  const money=n=>fmt(n)+' xèng';
+  function defaultStore(){
+    const vip={
+      1:{price:'500.000',rate:'1% (mẫu)'},2:{price:'7.500.000',rate:'2% (mẫu)'},3:{price:'12.500.000',rate:'7% (mẫu)'},
+      4:{price:'Đang cập nhật',rate:'Đang cập nhật'},5:{price:'Đang cập nhật',rate:'Đang cập nhật'},6:{price:'Đang cập nhật',rate:'8% (mẫu)'}
+    };
+    const counts={1:15,2:20,3:25,4:0,5:0,6:49};
+    const orders=[];let id=1;
+    for(let v=1;v<=6;v++)for(let i=1;i<=counts[v];i++)orders.push({id:id++,vip:v,name:'Đơn hàng VIP '+v+' - #'+pad(i),productId:null,image:'',sent:false});
+    return {v:1,balance:0,log:[],wallets:{},vip,products:[],orders,requests:[],nextId:id,reqSeq:0};
+  }
+  // Ví xèng riêng cho từng tài khoản: S.wallets[email] = {balance, log}
+  function getWallet(s,email,create){
+    if(create){s.wallets=s.wallets||{};return s.wallets[email]||(s.wallets[email]={balance:0,log:[]});}
+    return (s.wallets&&s.wallets[email])||{balance:0,log:[]};
+  }
+  function loadStore(){
+    try{const s=JSON.parse(localStorage.getItem(STORE_KEY)||'null');if(s&&s.v===1)return s;}catch(e){}
+    return defaultStore();
+  }
+  function saveStore(s){try{localStorage.setItem(STORE_KEY,JSON.stringify(s));return true;}catch(e){return false;}}
+  function simpleHash(str){
+    let h1=0xdeadbeef,h2=0x41c6ce57;
+    for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return (4294967296*(2097151&h2)+(h1>>>0)).toString(16);
+  }
 
-  // XÁC THỰC DEMO: tài khoản lưu trên trình duyệt này, không phải hệ thống đăng nhập production.
-  const DEMO_ACCOUNT_KEY = 'vipDemoAccountV1';
-  const DEMO_SESSION_KEY = 'vipDemoSessionV1';
-  const encoder = new TextEncoder();
+  let S=loadStore();
+  if(!localStorage.getItem(STORE_KEY))saveStore(S);
+  let currentVip=1;
+
+  // ===== TÀI KHOẢN DEMO (lưu trên trình duyệt, không phải hệ thống thật) =====
+  const ACCOUNTS_KEY='vipDemoAccountsV2';
+  const OLD_ACCOUNT_KEY='vipDemoAccountV1';
+  const DEMO_SESSION_KEY='vipDemoSessionV2';
+  const encoder=new TextEncoder();
+  function bytesToBase64(bytes){return btoa(String.fromCharCode(...bytes));}
+  function base64ToBytes(v){return Uint8Array.from(atob(v),c=>c.charCodeAt(0));}
+  async function hashPw(password,salt,alg){
+    if(alg==='pbkdf2'){
+      const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
+      const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:base64ToBytes(salt),iterations:150000,hash:'SHA-256'},key,256);
+      return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join('');
+    }
+    return simpleHash(salt+'|'+password);
+  }
+  function loadAccounts(){
+    let acc={};
+    try{acc=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}')||{};}catch(e){acc={};}
+    // chuyển tài khoản cũ (bản trước) sang kho mới
+    try{
+      const old=JSON.parse(localStorage.getItem(OLD_ACCOUNT_KEY)||'null');
+      if(old&&old.email&&!acc[old.email])acc[old.email]={name:old.name,salt:old.salt,hash:old.passwordHash,alg:'pbkdf2'};
+    }catch(e){}
+    // tài khoản mẫu
+    if(!acc['vip1@gmail.com'])acc['vip1@gmail.com']={name:'Thành viên VIP 1',salt:'vip1seed',hash:simpleHash('vip1seed|12345678'),alg:'simple'};
+    return acc;
+  }
+  function saveAccounts(acc){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(acc));}
+  function enterApp(email,name){
+    sessionStorage.setItem(DEMO_SESSION_KEY,email);
+    S=loadStore();renderBalances();
+    document.getElementById('profileName').textContent=name;
+    document.getElementById('profileEmail').textContent=email+' · Cấp độ VIP 2 (minh họa)';
+    document.getElementById('welcomeName').textContent='Xin chào, '+name;
+    showPage('home');
+  }
   function switchAuth(mode){
-    const isLogin = mode === 'login';
-    document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
-    document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+    const isLogin=mode==='login';
+    document.getElementById('loginForm').style.display=isLogin?'block':'none';
+    document.getElementById('registerForm').style.display=isLogin?'none':'block';
     document.getElementById('loginTab').classList.toggle('active',isLogin);
     document.getElementById('registerTab').classList.toggle('active',!isLogin);
-    document.getElementById('authMessage').textContent = '';
+    document.getElementById('authMessage').textContent='';
   }
-  async function deriveDemoHash(password,salt){
-    const key = await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},key,256);
-    return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join('');
-  }
-  function bytesToBase64(bytes){return btoa(String.fromCharCode(...bytes));}
-  function base64ToBytes(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0));}
   async function registerDemo(event){
     event.preventDefault();
     const name=document.getElementById('registerName').value.trim();
@@ -355,19 +389,16 @@
     if(name.length<2){msg.textContent='Tên hiển thị cần ít nhất 2 ký tự.';return;}
     if(password.length<8){msg.textContent='Mật khẩu cần ít nhất 8 ký tự.';return;}
     if(password!==confirm){msg.textContent='Mật khẩu xác nhận chưa khớp.';return;}
-    if(!crypto?.subtle){msg.textContent='Trình duyệt không hỗ trợ chức năng mã hóa cần thiết. Hãy mở website qua HTTPS.';return;}
     try{
-      if(localStorage.getItem(DEMO_ACCOUNT_KEY)){msg.textContent='Trình duyệt này đã có tài khoản demo. Hãy đăng nhập.';switchAuth('login');document.getElementById('loginEmail').value=email;return;}
-      const salt=crypto.getRandomValues(new Uint8Array(16));
-      const passwordHash=await deriveDemoHash(password,salt);
-      localStorage.setItem(DEMO_ACCOUNT_KEY,JSON.stringify({name,email,salt:bytesToBase64(salt),passwordHash}));
-      sessionStorage.setItem(DEMO_SESSION_KEY,'1');
-      document.getElementById('profileName').textContent=name;
-      document.getElementById('profileEmail').textContent=email+' · Cấp độ VIP 2 (minh họa)';
-      document.getElementById('welcomeName').textContent='Xin chào, '+name;
+      const acc=loadAccounts();
+      if(acc[email]){msg.textContent='Email này đã đăng ký. Hãy đăng nhập.';switchAuth('login');document.getElementById('loginEmail').value=email;return;}
+      const usePbkdf2=!!(window.crypto&&crypto.subtle);
+      const alg=usePbkdf2?'pbkdf2':'simple';
+      const salt=usePbkdf2?bytesToBase64(crypto.getRandomValues(new Uint8Array(16))):Math.random().toString(36).slice(2)+Date.now().toString(36);
+      acc[email]={name,salt,alg,hash:await hashPw(password,salt,alg)};
+      saveAccounts(acc);
       document.getElementById('registerForm').reset();
-      document.getElementById('bottomNav').style.display='grid';
-      showPage('home');
+      enterApp(email,name);
     }catch(error){msg.textContent='Không thể tạo tài khoản demo trên trình duyệt này.';}
   }
   async function loginDemo(event){
@@ -375,114 +406,110 @@
     const email=document.getElementById('loginEmail').value.trim().toLowerCase();
     const password=document.getElementById('loginPassword').value;
     const msg=document.getElementById('authMessage');
-    const raw=localStorage.getItem(DEMO_ACCOUNT_KEY);
-    if(!raw){msg.textContent='Chưa có tài khoản trên trình duyệt này. Hãy chọn Đăng ký.';return;}
     try{
-      const account=JSON.parse(raw);
-      const hash=await deriveDemoHash(password,base64ToBytes(account.salt));
-      if(email!==account.email||hash!==account.passwordHash){msg.textContent='Email hoặc mật khẩu không chính xác.';return;}
-      sessionStorage.setItem(DEMO_SESSION_KEY,'1');
-      document.getElementById('profileName').textContent=account.name;
-      document.getElementById('profileEmail').textContent=account.email+' · Cấp độ VIP 2 (minh họa)';
-      document.getElementById('welcomeName').textContent='Xin chào, '+account.name;
+      const a=loadAccounts()[email];
+      if(!a){msg.textContent='Email chưa đăng ký. Hãy chọn Đăng ký.';return;}
+      if(a.alg==='pbkdf2'&&!(window.crypto&&crypto.subtle)){msg.textContent='Tài khoản này được tạo bằng chế độ mã hóa cũ, trình duyệt hiện tại không hỗ trợ. Hãy đăng ký email khác.';return;}
+      const h=await hashPw(password,a.salt,a.alg||'pbkdf2');
+      if(h!==a.hash){msg.textContent='Email hoặc mật khẩu không chính xác.';return;}
       document.getElementById('loginForm').reset();
-      document.getElementById('bottomNav').style.display='grid';
-      showPage('home');
+      enterApp(email,a.name);
     }catch(error){msg.textContent='Không thể đăng nhập. Vui lòng thử lại.';}
   }
   function logoutDemo(){
     sessionStorage.removeItem(DEMO_SESSION_KEY);
-    document.getElementById('bottomNav').style.display='none';
     switchAuth('login');
     showPage('auth');
   }
   function restoreDemoSession(){
-    if(sessionStorage.getItem(DEMO_SESSION_KEY)==='1'){
-      try{
-        const account=JSON.parse(localStorage.getItem(DEMO_ACCOUNT_KEY)||'null');
-        if(account){
-          document.getElementById('profileName').textContent=account.name;
-          document.getElementById('profileEmail').textContent=account.email+' · Cấp độ VIP 2 (minh họa)';
-          document.getElementById('welcomeName').textContent='Xin chào, '+account.name;
-          document.getElementById('bottomNav').style.display='grid';
-          showPage('home');
-        }
-      }catch(error){sessionStorage.removeItem(DEMO_SESSION_KEY);}
-    }
+    const email=sessionStorage.getItem(DEMO_SESSION_KEY);
+    if(!email)return;
+    const a=loadAccounts()[email];
+    if(a)enterApp(email,a.name);else sessionStorage.removeItem(DEMO_SESSION_KEY);
   }
 
-  const vipList = document.getElementById('vipList');
-  vipData.forEach((v,i)=>{
-    const card=document.createElement('div');
-    card.className='vip';
-    card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>${v.name}</h3><p>Mức hiển thị: ${v.price}</p><p>Thưởng minh họa: ${v.rate}</p><p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu'}</p></div><button class="vip-action" type="button">Xem demo ›</button>`;
-    card.addEventListener('click',()=>showTask(i+1));
-    vipList.appendChild(card);
-  });
-
+  // ===== GIAO DIỆN =====
   function showPage(id){
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
     document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
-    document.getElementById('bottomNav').style.display=id==='admin'?'none':'grid';
+    document.getElementById('bottomNav').style.display=id==='auth'?'none':'grid';
     window.scrollTo({top:0,behavior:'smooth'});
+  }
+  const $=id=>document.getElementById(id);
+  const vipList=$('vipList');
+  function curEmail(){return sessionStorage.getItem(DEMO_SESSION_KEY)||'';}
+  function renderBalances(){
+    const bal=getWallet(S,curEmail(),false).balance;
+    ['homeBalance','taskBalance','walletBalance','taskDemoBalance'].forEach(id=>{const el=$(id);if(el)el.textContent=money(bal);});
+  }
+  function renderVipCards(){
+    vipList.innerHTML='';
+    for(let n=1;n<=6;n++){
+      const cfg=S.vip[n]||{price:'',rate:''};
+      const count=S.orders.filter(o=>o.vip===n).length;
+      const card=document.createElement('div');
+      card.className='vip';
+      card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>VIP ${n}</h3><p>Mức hiển thị: ${esc(cfg.price)}</p><p>Thưởng minh họa: ${esc(cfg.rate)}</p><p>${count?count+' nhiệm vụ mẫu':'Số nhiệm vụ đang cập nhật'}</p></div><button class="vip-action" type="button">Xem demo ›</button>`;
+      card.addEventListener('click',()=>showTask(n));
+      vipList.appendChild(card);
+    }
   }
   function showTask(level){
     currentVip=level;
-    const v=vipData[level-1];
-    document.getElementById('taskTitle').textContent=v.name;
-    document.getElementById('taskDescription').textContent='Thưởng minh họa: '+v.rate+' · '+(v.orders===null?'Nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu trong ngày');
-    document.getElementById('taskMessage').textContent='';
-    const orderList=document.getElementById('orderList');
-    if(level===1){
-      orderList.style.display='block';
-      renderVip1Orders();
-    }else{
-      orderList.style.display='none';
-      document.getElementById('completed').textContent='00';
-      document.getElementById('total').textContent=v.orders??'—';
-      document.getElementById('pending').textContent=v.orders??'—';
-      document.getElementById('orderCount').textContent=v.orders??'—';
-    }
+    $('taskMessage').textContent='';
+    renderTask();
     showPage('task');
   }
-
-  function renderVip1Orders(){
-    const list=document.getElementById('orderList');
-    list.innerHTML=vip1Orders.map(order=>`
-      <div class="order-card">
-        <div>
-          <strong>Đơn hàng VIP 1 - #${String(order.id).padStart(2,'0')}</strong>
-          <small>${order.sent?'Trạng thái: Đã gửi':'Trạng thái: Chưa gửi'}</small>
-        </div>
-        <button class="send-order-btn" type="button" onclick="sendVip1Order(${order.id})" ${order.sent?'disabled':''}>
-          ${order.sent?'ĐÃ GỬI':'GỬI ĐƠN'}
-        </button>
-      </div>`).join('');
-    const completed=vip1Orders.filter(order=>order.sent).length;
-    document.getElementById('completed').textContent=String(completed).padStart(2,'0');
-    document.getElementById('total').textContent='15';
-    document.getElementById('pending').textContent=String(15-completed).padStart(2,'0');
-    document.getElementById('orderCount').textContent='15';
+  function renderTask(){
+    const n=currentVip,cfg=S.vip[n]||{price:'',rate:''};
+    const orders=S.orders.filter(o=>o.vip===n);
+    const done=orders.filter(o=>o.sent).length;
+    const has=orders.length>0;
+    $('taskTitle').textContent='VIP '+n;
+    $('taskDescription').textContent='Thưởng minh họa: '+cfg.rate+' · '+(has?orders.length+' nhiệm vụ mẫu trong ngày':'Nhiệm vụ đang cập nhật');
+    $('completed').textContent=pad(done);
+    $('total').textContent=has?orders.length:'—';
+    $('pending').textContent=has?pad(orders.length-done):'—';
+    $('orderCount').textContent=has?orders.length:'—';
+    $('taskSub').textContent=has?`VIP ${n} có tổng cộng ${orders.length} đơn hàng demo.`:`VIP ${n} chưa có đơn hàng.`;
+    const list=$('orderList');
+    list.style.display=has?'block':'none';
+    list.innerHTML=orders.map(o=>{
+      const prod=S.products.find(p=>p.id===o.productId);
+      const img=o.image||(prod&&prod.image)||'';
+      return `<div class="order-card">
+        <div class="order-left">${img?`<img class="thumb" src="${img}" alt="">`:`<div class="thumb ph">📦</div>`}
+          <div><strong>${esc(o.name)}</strong>
+          <small>${prod?'Sản phẩm: '+esc(prod.name)+' · ':''}${o.sent?'Trạng thái: Đã gửi':'Trạng thái: Chưa gửi'}</small></div></div>
+        <button class="send-order-btn" type="button" onclick="sendOrder(${o.id})" ${o.sent?'disabled':''}>${o.sent?'ĐÃ GỬI':'GỬI ĐƠN'}</button>
+      </div>`;
+    }).join('');
+    const prods=S.products.filter(p=>p.vip===n);
+    const box=$('productBox');
+    box.style.display=prods.length?'block':'none';
+    $('productGrid').innerHTML=prods.map(p=>`<div class="prod-card">${p.image?`<img src="${p.image}" alt="">`:`<div class="ph-big">📦</div>`}<strong>${esc(p.name)}</strong><small>${money(p.price)}</small></div>`).join('');
   }
-
-  function sendVip1Order(orderId){
-    const order=vip1Orders.find(item=>item.id===orderId);
-    if(!order||order.sent)return;
+  function sendOrder(orderId){
+    S=loadStore();
+    const order=S.orders.find(o=>o.id===orderId);
+    if(!order||order.sent){renderTask();return;}
     order.sent=true;
-    renderVip1Orders();
-    const completed=vip1Orders.filter(item=>item.sent).length;
-    document.getElementById('taskMessage').textContent=completed===15
-      ?'Bạn đã hoàn thành tất cả 15 đơn hàng demo!'
-      :`Đã gửi đơn hàng #${orderId}. Đã hoàn tất ${completed}/15 đơn demo.`;
+    saveStore(S);
+    renderTask();
+    const orders=S.orders.filter(o=>o.vip===order.vip);
+    const done=orders.filter(o=>o.sent).length;
+    $('taskMessage').textContent=done===orders.length
+      ?`Bạn đã hoàn thành tất cả ${orders.length} đơn hàng demo!`
+      :`Đã gửi "${order.name}". Đã hoàn tất ${done}/${orders.length} đơn demo.`;
+  }
+  function demoMessage(message){
+    $('taskMessage').textContent=message;
+    if(!$('task').classList.contains('active'))alert(message);
   }
 
-  function demoMessage(message){
-    const target=document.getElementById('taskMessage');
-    target.textContent=message;
-    if(!document.getElementById('task').classList.contains('active')) alert(message);
-  }
-  const amount=document.getElementById('amount');
-  const presets=document.getElementById('presets');
+  // ===== VÍ DEMO / LỊCH SỬ =====
+  const amount=$('amount');
+  const presets=$('presets');
   [100000,200000,300000,500000,1000000,3000000].forEach(value=>{
     const b=document.createElement('button');
     b.type='button';b.textContent=value.toLocaleString('vi-VN');
@@ -500,28 +527,44 @@
   });
   function createDemoRequest(){
     const value=Number(amount.value.replace(/\D/g,''));
-    const msg=document.getElementById('walletMessage');
+    const msg=$('walletMessage');
     if(!Number.isSafeInteger(value)||value<=0){msg.textContent='Vui lòng nhập số tiền mẫu hợp lệ.';return;}
-    const request={id:'DEMO-'+String(demoRequests.length+1).padStart(3,'0'),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chỉ là dữ liệu demo'};
-    demoRequests.unshift(request);
+    S=loadStore();
+    S.reqSeq=(S.reqSeq||0)+1;
+    S.requests.unshift({id:'DEMO-'+String(S.reqSeq).padStart(3,'0'),email:curEmail(),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chỉ là dữ liệu demo'});
+    saveStore(S);
     msg.textContent='Đã thêm yêu cầu mô phỏng vào lịch sử trên trình duyệt. Không có khoản tiền nào được chuyển.';
     amount.value='';
     presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
     renderHistory();
   }
   function renderHistory(){
-    const markup=demoRequests.length?demoRequests.map(r=>`<div class="item"><div><strong>${r.id}</strong><small>${r.time}</small><small>${r.status}</small></div><div style="font-weight:700;font-size:12px">${money(r.amount)}</div></div>`).join(''):'<p class="sub">Chưa có yêu cầu demo nào.</p>';
-    document.getElementById('historyList').innerHTML=markup;
-    document.getElementById('adminRequestList').innerHTML=markup;
-    document.getElementById('adminRequestCount').textContent=demoRequests.length;
+    $('historyList').innerHTML=S.requests.length
+      ?S.requests.map(r=>`<div class="item"><div><strong>${esc(r.id)}</strong><small>${esc(r.time)}</small><small>${esc(r.status)}</small></div><div style="font-weight:700;font-size:12px">${money(r.amount)}</div></div>`).join('')
+      :'<p class="sub">Chưa có yêu cầu demo nào.</p>';
   }
-  function adminTab(button,tab){
-    document.querySelectorAll('.admin-nav button').forEach(b=>b.classList.remove('active'));
-    button.classList.add('active');
-    ['overview','members','requests'].forEach(name=>document.getElementById('admin-'+name).style.display=name===tab?'block':'none');
-  }
-  renderHistory();
+
+  function renderAll(){renderBalances();renderVipCards();renderHistory();renderTask();}
+  // Khi admin.html (cùng trình duyệt) đổi dữ liệu, trang này tự cập nhật
+  window.addEventListener('storage',e=>{if(e.key===STORE_KEY){S=loadStore();renderAll();}});
+  renderAll();
   restoreDemoSession();
+  // Nút con mắt: hiện/ẩn mật khẩu
+  function addEyes(){
+    document.querySelectorAll('input[type=password]').forEach(i=>{
+      if(i.parentNode.classList.contains('pw'))return;
+      const w=document.createElement('div');w.className='pw';
+      i.parentNode.insertBefore(w,i);w.appendChild(i);
+      const b=document.createElement('button');b.type='button';b.className='eye';b.textContent='👁️';b.setAttribute('aria-label','Hiện mật khẩu');
+      b.addEventListener('click',()=>{const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'🙈':'👁️';b.setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu');});
+      w.appendChild(b);
+      if(i.form)i.form.addEventListener('reset',()=>setTimeout(()=>{i.type='password';b.textContent='👁️';}));
+    });
+  }
+  addEyes();
 </script>
+
+<!-- Crisp Chat -->
+<script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="bcf94eae-f2c5-450b-a9ec-d44f46a6c969";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </body>
 </html>
