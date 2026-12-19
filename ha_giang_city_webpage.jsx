@@ -410,19 +410,32 @@
     document.getElementById('bottomNav').style.display=id==='admin'?'none':'grid';
     window.scrollTo({top:0,behavior:'smooth'});
   }
-  function showTask(level){
-    currentVip=level;
-    const v=vipData[level-1];
-    document.getElementById('taskTitle').textContent=v.name;
-    document.getElementById('taskDescription').textContent='Thưởng minh họa: '+v.rate+' · '+(v.orders===null?'Nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu trong ngày');
-    document.getElementById('completed').textContent='00';
-    document.getElementById('total').textContent=v.orders??'—';
-    document.getElementById('pending').textContent=v.orders??'—';
-    document.getElementById('orderCount').textContent=v.orders??'—';
-    document.getElementById('taskMessage').textContent='';
-    showPage('task');
+  function showTask(level) {
+  currentVip = level;
+
+  const v = vipData[level - 1];
+
+  document.getElementById('taskTitle').textContent = v.name;
+
+  document.getElementById('taskDescription').textContent =
+    'Thưởng minh họa: ' + v.rate + ' · ' +
+    (v.orders === null
+      ? 'Nhiệm vụ đang cập nhật'
+      : v.orders + ' nhiệm vụ mẫu trong ngày');
+
+  document.getElementById('taskMessage').textContent = '';
+
+  const orderList = document.getElementById('orderList');
+
+  if (level === 1) {
+    orderList.style.display = 'block';
+    renderVip1Orders();
+  } else {
+    orderList.style.display = 'none';
   }
-  function demoMessage(message){
+
+  showPage('task');
+}
     const target=document.getElementById('taskMessage');
     target.textContent=message;
     if(!document.getElementById('task').classList.contains('active')) alert(message);
@@ -620,7 +633,53 @@
     .admin-nav button.active{background:#273aa2;color:#fff;border-color:#273aa2}
     .footer-note{text-align:center;color:#9aa1b2;font-size:10px;padding:18px}
     @media(min-width:700px){body{padding:22px 0}.app{border-radius:22px;overflow:hidden;min-height:calc(100vh - 44px)}.bottom{bottom:22px;border-radius:0 0 22px 22px}}
-  </style>
+/* DANH SÁCH ĐƠN HÀNG VIP 1 */
+.order-list {
+  margin: 16px;
+  padding: 15px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+
+.order-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.order-card:last-child {
+  border-bottom: none;
+}
+
+.order-card strong {
+  font-size: 13px;
+}
+
+.order-card small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.send-order-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 13px;
+  background: var(--green);
+  color: white;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+.send-order-btn:disabled {
+  background: #999;
+}  
+</style>
 </head>
 <body>
 <div class="app">
@@ -663,7 +722,16 @@
       <div class="stats"><div><strong id="completed">00</strong><span>Hoàn tất<br>trong ngày</span></div><div><strong id="total">15</strong><span>Tổng nhiệm vụ</span></div><div><strong id="pending">15</strong><span>Còn lại</span></div></div>
     </div>
     <div class="details"><div><strong>0 VNĐ</strong><span>Thưởng demo</span></div><div><strong>0 VNĐ</strong><span>Khoản tạm giữ demo</span></div><div><strong id="orderCount">15</strong><span>Số nhiệm vụ</span></div><div><strong>0 VNĐ</strong><span>Số dư demo</span></div></div>
-    <div class="content"><button class="primary green-btn" onclick="demoMessage('Đây chỉ là màn hình nhiệm vụ minh họa. Chưa có hệ thống đơn hàng thật.')">XEM NHIỆM VỤ DEMO</button><div class="message" id="taskMessage"></div></div>
+    <div class="content"><button class="primary green-btn" onclick="demoMessage('Đây chỉ là màn hình nhiệm vụ minh họa. Chưa có hệ thống đơn hàng thật.')">XEM NHIỆM VỤ DEMO</button><div class="content">
+  <div class="section-title">DANH SÁCH ĐƠN HÀNG</div>
+  <p class="sub">VIP 1 có tổng cộng 15 đơn hàng demo.</p>
+</div>
+
+<div class="order-list" id="orderList"></div>
+
+<div class="content">
+  <div class="message" id="taskMessage"></div>
+</div>
   </section>
 
   <!-- VÍ DEMO -->
