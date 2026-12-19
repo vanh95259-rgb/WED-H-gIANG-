@@ -217,7 +217,7 @@
           <button class="primary green-btn" type="submit">TẠO TÀI KHOẢN</button>
         </form>
         <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
-        <p class="auth-foot">Đây là chức năng minh họa chạy trên trình duyệt. Không dùng mật khẩu quan trọng hoặc thông tin tài khoản thật.</p>
+        <p class="auth-foot">Tài khoản được xác thực bởi Supabase. Tính năng ví và đơn hàng trên website vẫn chỉ là bản demo, không dùng để giao dịch tiền thật.</p>
       </div>
     </div>
   </section>
@@ -354,11 +354,45 @@
   const STORE_KEY='vipDemoStoreV1';
   const SUPABASE_URL=window.SUPABASE_CONFIG?.url||'';
   const SUPABASE_KEY=window.SUPABASE_CONFIG?.publishableKey||'';
+  const AUTH_SESSION_KEY='vipSupabaseAuthSessionV1';
+  let authSession=null;
+  let currentProfile=null;
+  function readAuthSession(){
+    try{return JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY)||'null');}
+    catch(error){return null;}
+  }
+  function saveAuthSession(session){
+    if(session?.expires_in&&!session.expires_at)session.expires_at=Math.floor(Date.now()/1000)+session.expires_in;
+    authSession=session;
+    if(session)sessionStorage.setItem(AUTH_SESSION_KEY,JSON.stringify(session));
+    else sessionStorage.removeItem(AUTH_SESSION_KEY);
+  }
+  async function authRequest(path,body){
+    if(!SUPABASE_URL||!SUPABASE_KEY)throw new Error('Chưa cấu hình kết nối Supabase.');
+    const response=await fetch(SUPABASE_URL+'/auth/v1/'+path,{
+      method:'POST',
+      headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.msg||data.message||data.error_description||'Supabase Auth request failed');
+    return data;
+  }
+  async function validAuthSession(){
+    authSession=authSession||readAuthSession();
+    if(!authSession?.access_token)throw new Error('Vui lòng đăng nhập lại.');
+    if(authSession.expires_at&&authSession.expires_at<Date.now()/1000+30){
+      const refreshed=await authRequest('token?grant_type=refresh_token',{refresh_token:authSession.refresh_token});
+      saveAuthSession(refreshed);
+    }
+    return authSession;
+  }
   async function supabaseRequest(table,options={}){
-    if(!SUPABASE_URL||!SUPABASE_KEY)return null;
+    if(!SUPABASE_URL||!SUPABASE_KEY)throw new Error('Chưa cấu hình kết nối Supabase.');
+    const session=await validAuthSession();
     const headers={
       apikey:SUPABASE_KEY,
-      Authorization:'Bearer '+SUPABASE_KEY,
+      Authorization:'Bearer '+session.access_token,
       'Content-Type':'application/json'
     };
     if(options.prefer)headers.Prefer=options.prefer;
@@ -367,18 +401,41 @@
       headers,
       body:options.body?JSON.stringify(options.body):undefined
     });
-    if(!response.ok)throw new Error('Supabase request failed: '+response.status);
+    if(!response.ok){
+      const details=await response.json().catch(()=>({}));
+      throw new Error(details.message||details.details||'Supabase request failed: '+response.status);
+    }
     if(response.status===204)return null;
-    return response.json();
+    const text=await response.text();
+    return text?JSON.parse(text):null;
+  }
+  async function supabaseRpc(name,body){
+    const session=await validAuthSession();
+    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{
+      method:'POST',
+      headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    if(!response.ok){
+      const details=await response.json().catch(()=>({}));
+      throw new Error(details.message||details.details||'Supabase request failed: '+response.status);
+    }
+    return response.status===204?null:response.json();
   }
   async function syncRemoteMemberData(){
     const email=curEmail();
-    if(!SUPABASE_URL||!SUPABASE_KEY||!email)return;
+    if(!email||!currentProfile?.auth_user_id)return;
     try{
-      const [deposits,orders]=await Promise.all([
-        supabaseRequest('deposits',{query:'?select=*&email=eq.'+encodeURIComponent(email)+'&order=created_at.desc'}),
-        supabaseRequest('product_orders',{query:'?select=*&email=eq.'+encodeURIComponent(email)+'&order=submitted_at.desc'})
+      const userId=encodeURIComponent(currentProfile.auth_user_id);
+      const [profile,deposits,orders]=await Promise.all([
+        supabaseRequest('profiles',{query:'?select=*&auth_user_id=eq.'+userId}),
+        supabaseRequest('deposits',{query:'?select=*&auth_user_id=eq.'+userId+'&order=created_at.desc'}),
+        supabaseRequest('product_orders',{query:'?select=*&auth_user_id=eq.'+userId+'&order=submitted_at.desc'})
       ]);
+      if(Array.isArray(profile)&&profile[0]){
+        currentProfile=profile[0];
+        getWallet(S,email,true).balance=Number(currentProfile.balance||0);
+      }
       if(Array.isArray(deposits)){
         const merged=new Map((S.requests||[]).map(request=>[request.id,request]));
         deposits.forEach(request=>merged.set(request.id,{id:request.id,email:request.email,amount:Number(request.amount||0),time:request.time||new Date(request.created_at).toLocaleString('vi-VN'),status:request.status}));
@@ -391,7 +448,13 @@
       }
       saveStore(S);
       renderAll();
-    }catch(error){}
+      const status=document.getElementById('walletMessage');
+      if(status)status.textContent='';
+    }catch(error){
+      console.error('Không đồng bộ được dữ liệu Supabase:',error);
+      const status=document.getElementById('walletMessage');
+      if(status)status.textContent='Lỗi đồng bộ dữ liệu: '+error.message;
+    }
   }
   const pad=n=>String(n).padStart(2,'0');
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -422,14 +485,6 @@
     const key=(email||'guest')+':'+level;
     return s.taskProgress[key]||(s.taskProgress[key]={started:false,sent:[]});
   }
-  function simpleHash(str){
-    let h1=0xdeadbeef,h2=0x41c6ce57;
-    for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
-    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
-    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
-    return (4294967296*(2097151&h2)+(h1>>>0)).toString(16);
-  }
-
   let S=loadStore();
   S.products=Array.isArray(S.products)?S.products:[];
   const addedDemoProduct=!S.products.some(product=>product.id==='aqua-dryer-demo');
@@ -440,36 +495,7 @@
   if(!localStorage.getItem(STORE_KEY)||addedDemoProduct)saveStore(S);
   let currentVip=1;
 
-  // ===== TÀI KHOẢN DEMO (lưu trên trình duyệt, không phải hệ thống thật) =====
-  const ACCOUNTS_KEY='vipDemoAccountsV2';
-  const OLD_ACCOUNT_KEY='vipDemoAccountV1';
-  const DEMO_SESSION_KEY='vipDemoSessionV2';
-  const encoder=new TextEncoder();
-  function bytesToBase64(bytes){return btoa(String.fromCharCode(...bytes));}
-  function base64ToBytes(v){return Uint8Array.from(atob(v),c=>c.charCodeAt(0));}
-  async function hashPw(password,salt,alg){
-    if(alg==='pbkdf2'){
-      const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
-      const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:base64ToBytes(salt),iterations:150000,hash:'SHA-256'},key,256);
-      return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join('');
-    }
-    return simpleHash(salt+'|'+password);
-  }
-  function loadAccounts(){
-    let acc={};
-    try{acc=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}')||{};}catch(e){acc={};}
-    // chuyển tài khoản cũ (bản trước) sang kho mới
-    try{
-      const old=JSON.parse(localStorage.getItem(OLD_ACCOUNT_KEY)||'null');
-      if(old&&old.email&&!acc[old.email])acc[old.email]={name:old.name,salt:old.salt,hash:old.passwordHash,alg:'pbkdf2'};
-    }catch(e){}
-    // tài khoản mẫu
-    if(!acc['vip1@gmail.com'])acc['vip1@gmail.com']={name:'Thành viên VIP 1',salt:'vip1seed',hash:simpleHash('vip1seed|12345678'),alg:'simple'};
-    return acc;
-  }
-  function saveAccounts(acc){localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(acc));}
   function enterApp(email,name){
-    sessionStorage.setItem(DEMO_SESSION_KEY,email);
     S=loadStore();renderBalances();
     document.getElementById('profileName').textContent=name;
     document.getElementById('profileEmail').textContent=email+' · Cấp độ VIP 2 (minh họa)';
@@ -484,6 +510,12 @@
     document.getElementById('registerTab').classList.toggle('active',!isLogin);
     document.getElementById('authMessage').textContent='';
   }
+  async function ensureMemberProfile(){
+    const result=await supabaseRpc('ensure_member_profile',{});
+    currentProfile=Array.isArray(result)?result[0]:result;
+    if(!currentProfile?.auth_user_id)throw new Error('Không tải được hồ sơ thành viên.');
+    return currentProfile;
+  }
   async function registerDemo(event){
     event.preventDefault();
     const name=document.getElementById('registerName').value.trim();
@@ -495,17 +527,19 @@
     if(password.length<8){msg.textContent='Mật khẩu cần ít nhất 8 ký tự.';return;}
     if(password!==confirm){msg.textContent='Mật khẩu xác nhận chưa khớp.';return;}
     try{
-      const acc=loadAccounts();
-      if(acc[email]){msg.textContent='Email này đã đăng ký. Hãy đăng nhập.';switchAuth('login');document.getElementById('loginEmail').value=email;return;}
-      const usePbkdf2=!!(window.crypto&&crypto.subtle);
-      const alg=usePbkdf2?'pbkdf2':'simple';
-      const salt=usePbkdf2?bytesToBase64(crypto.getRandomValues(new Uint8Array(16))):Math.random().toString(36).slice(2)+Date.now().toString(36);
-      acc[email]={name,salt,alg,hash:await hashPw(password,salt,alg)};
-      saveAccounts(acc);
-      supabaseRequest('profiles',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{email,name,vip:2,balance:0}}).catch(()=>{});
+      const result=await authRequest('signup',{email,password,data:{name}});
+      const session=result.session||(result.access_token?result:null);
       document.getElementById('registerForm').reset();
-      enterApp(email,name);
-    }catch(error){msg.textContent='Không thể tạo tài khoản demo trên trình duyệt này.';}
+      if(!session){
+        msg.textContent='Tài khoản đã tạo. Hãy xác nhận email rồi đăng nhập.';
+        switchAuth('login');
+        document.getElementById('loginEmail').value=email;
+        return;
+      }
+      saveAuthSession(session);
+      await ensureMemberProfile();
+      enterApp(currentProfile.email,currentProfile.name);
+    }catch(error){msg.textContent='Không thể tạo tài khoản: '+error.message;}
   }
   async function loginDemo(event){
     event.preventDefault();
@@ -513,25 +547,38 @@
     const password=document.getElementById('loginPassword').value;
     const msg=document.getElementById('authMessage');
     try{
-      const a=loadAccounts()[email];
-      if(!a){msg.textContent='Email chưa đăng ký. Hãy chọn Đăng ký.';return;}
-      if(a.alg==='pbkdf2'&&!(window.crypto&&crypto.subtle)){msg.textContent='Tài khoản này được tạo bằng chế độ mã hóa cũ, trình duyệt hiện tại không hỗ trợ. Hãy đăng ký email khác.';return;}
-      const h=await hashPw(password,a.salt,a.alg||'pbkdf2');
-      if(h!==a.hash){msg.textContent='Email hoặc mật khẩu không chính xác.';return;}
+      const session=await authRequest('token?grant_type=password',{email,password});
+      saveAuthSession(session);
+      await ensureMemberProfile();
       document.getElementById('loginForm').reset();
-      enterApp(email,a.name);
-    }catch(error){msg.textContent='Không thể đăng nhập. Vui lòng thử lại.';}
+      enterApp(currentProfile.email,currentProfile.name);
+    }catch(error){saveAuthSession(null);msg.textContent='Không thể đăng nhập: '+error.message;}
   }
-  function logoutDemo(){
-    sessionStorage.removeItem(DEMO_SESSION_KEY);
+  async function logoutDemo(){
+    const session=authSession||readAuthSession();
+    saveAuthSession(null);
+    currentProfile=null;
+    if(session?.access_token){
+      try{await fetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token}});}
+      catch(error){console.error('Không thể thu hồi phiên đăng nhập từ Supabase:',error);}
+    }
     switchAuth('login');
     showPage('auth');
   }
-  function restoreDemoSession(){
-    const email=sessionStorage.getItem(DEMO_SESSION_KEY);
-    if(!email)return;
-    const a=loadAccounts()[email];
-    if(a)enterApp(email,a.name);else sessionStorage.removeItem(DEMO_SESSION_KEY);
+  async function restoreDemoSession(){
+    if(!readAuthSession())return;
+    try{
+      const session=await validAuthSession();
+      const response=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token}});
+      if(!response.ok)throw new Error('Phiên đăng nhập hết hạn.');
+      const user=await response.json();
+      await ensureMemberProfile();
+      enterApp(currentProfile.email,currentProfile.name||user.user_metadata?.name||user.email);
+    }catch(error){
+      saveAuthSession(null);
+      document.getElementById('authMessage').textContent='Phiên đăng nhập cần được làm mới: '+error.message;
+      console.error('Không khôi phục được phiên đăng nhập:',error);
+    }
   }
 
   // ===== GIAO DIỆN =====
@@ -544,7 +591,7 @@
   const $=id=>document.getElementById(id);
   const vipList=$('vipList');
   let selectedDemoProductId=null;
-  function curEmail(){return sessionStorage.getItem(DEMO_SESSION_KEY)||'';}
+  function curEmail(){return currentProfile?.email||authSession?.user?.email||'';}
   function renderBalances(){
     const bal=getWallet(S,curEmail(),false).balance;
     ['homeBalance','taskBalance','walletBalance'].forEach(id=>{const el=$(id);if(el)el.textContent=money(bal);});
@@ -618,13 +665,13 @@
     $('productDetailPrice').textContent=money(product.price);
     showPage('productDetail');
   }
-  function submitProductOrder(){
+  async function submitProductOrder(){
     S=loadStore();
     const product=S.products.find(item=>item.id===selectedDemoProductId);
     const email=curEmail();
-    if(!product||!email)return;
+    if(!product||!email||!currentProfile)return;
     const order={
-      id:'DEMO-ORDER-'+Date.now(),
+      id:'DEMO-ORDER-'+crypto.randomUUID(),
       email,
       productId:product.id,
       productName:product.name,
@@ -632,16 +679,14 @@
       status:'Đã gửi demo',
       submittedAt:new Date().toISOString()
     };
-    S.customerOrders=S.customerOrders||[];
-    S.customerOrders.unshift(order);
-    if(!saveStore(S)){
-      S.customerOrders.shift();
-      $('taskMessage').textContent='Không thể lưu đơn demo trong trình duyệt này.';
-      return;
-    }
-    supabaseRequest('product_orders',{method:'POST',prefer:'return=minimal',body:{id:order.id,email:order.email,product_id:order.productId,product_name:order.productName,price:order.price,status:'Đã gửi demo',submitted_at:order.submittedAt}}).catch(()=>{});
-    renderProfileOrders();
-    showPage('profile');
+    try{
+      await supabaseRequest('product_orders',{method:'POST',prefer:'return=minimal',body:{id:order.id,auth_user_id:currentProfile.auth_user_id,email:order.email,product_id:order.productId,product_name:order.productName,price:order.price,status:'Đã gửi demo',submitted_at:order.submittedAt}});
+      S.customerOrders=S.customerOrders||[];
+      S.customerOrders.unshift(order);
+      saveStore(S);
+      renderProfileOrders();
+      showPage('profile');
+    }catch(error){$('taskMessage').textContent='Không thể gửi đơn demo: '+error.message;}
   }
   function startDemoTask(){
     S=loadStore();
@@ -723,20 +768,22 @@
     amount.value=digits?Number(digits).toLocaleString('vi-VN'):'';
     presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
   });
-  function createDemoRequest(){
+  async function createDemoRequest(){
     const value=Number(amount.value.replace(/\D/g,''));
     const msg=$('walletMessage');
     if(!Number.isSafeInteger(value)||value<=0){msg.textContent='Vui lòng nhập số tiền mẫu hợp lệ.';return;}
+    if(!currentProfile){msg.textContent='Vui lòng đăng nhập để gửi yêu cầu.';return;}
     S=loadStore();
-    S.reqSeq=(S.reqSeq||0)+1;
-    const request={id:'DEMO-'+String(S.reqSeq).padStart(3,'0'),email:curEmail(),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chờ đối chiếu'};
-    S.requests.unshift(request);
-    if(!saveStore(S)){S.requests.shift();S.reqSeq=Math.max(0,(S.reqSeq||1)-1);msg.textContent='Không thể gửi yêu cầu demo. Vui lòng thử lại.';return;}
-    supabaseRequest('deposits',{method:'POST',prefer:'return=minimal',body:{id:request.id,email:request.email,amount:value,status:'Chờ đối chiếu',time:request.time}}).catch(()=>{});
-    msg.textContent='Đã gửi yêu cầu nạp demo. Admin có thể xem và duyệt trong trang quản trị.';
-    amount.value='';
-    presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
-    renderHistory();
+    const request={id:'DEMO-'+crypto.randomUUID(),email:curEmail(),amount:value,time:new Date().toLocaleString('vi-VN'),status:'Chờ đối chiếu'};
+    try{
+      await supabaseRequest('deposits',{method:'POST',prefer:'return=minimal',body:{id:request.id,auth_user_id:currentProfile.auth_user_id,email:request.email,amount:value,status:request.status,time:request.time}});
+      S.requests.unshift(request);
+      if(!saveStore(S))throw new Error('Không thể lưu dữ liệu demo trong trình duyệt.');
+      msg.textContent='Đã gửi yêu cầu nạp demo. Admin có thể xem và duyệt trong trang quản trị.';
+      amount.value='';
+      presets.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+      renderHistory();
+    }catch(error){msg.textContent='Không thể gửi yêu cầu nạp demo: '+error.message;}
   }
   function renderHistory(){
     const email=curEmail();
