@@ -243,9 +243,10 @@
       <p id="taskDescription">Phần thưởng mô phỏng · Nhiệm vụ mẫu trong ngày</p>
       <div class="stats"><div><strong id="completed">00</strong><span>Hoàn tất<br>trong ngày</span></div><div><strong id="total">15</strong><span>Tổng nhiệm vụ</span></div><div><strong id="pending">15</strong><span>Còn lại</span></div></div>
     </div>
-    <div class="details"><div><strong>0 xèng</strong><span>Thưởng demo</span></div><div><strong>0 xèng</strong><span>Khoản tạm giữ demo</span></div><div><strong id="orderCount">15</strong><span>Số nhiệm vụ</span></div><div><strong id="taskDemoBalance">0 xèng</strong><span>Số dư demo</span></div></div>
+    <div class="details"><div><strong id="sentCount">00</strong><span>Đơn đã gửi</span></div><div><strong id="pendingCount">15</strong><span>Còn lại</span></div><div><strong id="orderCount">15</strong><span>Tổng số đơn</span></div><div><strong id="taskDemoState">Chưa bắt đầu</strong><span>Trạng thái demo</span></div></div>
     <div class="content">
-      <button class="primary green-btn" onclick="demoMessage('Đây chỉ là màn hình nhiệm vụ minh họa. Chưa có hệ thống đơn hàng thật.')">XEM NHIỆM VỤ DEMO</button>
+      <div class="notice">Mô phỏng chỉ trên trình duyệt này. Không có giao dịch tiền thật và dữ liệu không được gửi tới trang quản trị hoặc thiết bị khác.</div>
+      <button class="primary green-btn" id="startTaskBtn" type="button" onclick="startDemoTask()">BẮT ĐẦU SĂN ĐƠN DEMO</button>
       <div class="section-title" style="margin-top:20px">DANH SÁCH ĐƠN HÀNG</div>
       <p class="sub" id="taskSub"></p>
     </div>
@@ -323,6 +324,11 @@
     return defaultStore();
   }
   function saveStore(s){try{localStorage.setItem(STORE_KEY,JSON.stringify(s));return true;}catch(e){return false;}}
+  function getTaskProgress(s,email,level){
+    s.taskProgress=s.taskProgress||{};
+    const key=(email||'guest')+':'+level;
+    return s.taskProgress[key]||(s.taskProgress[key]={started:false,sent:[]});
+  }
   function simpleHash(str){
     let h1=0xdeadbeef,h2=0x41c6ce57;
     for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
@@ -440,7 +446,7 @@
   function curEmail(){return sessionStorage.getItem(DEMO_SESSION_KEY)||'';}
   function renderBalances(){
     const bal=getWallet(S,curEmail(),false).balance;
-    ['homeBalance','taskBalance','walletBalance','taskDemoBalance'].forEach(id=>{const el=$(id);if(el)el.textContent=money(bal);});
+    ['homeBalance','taskBalance','walletBalance'].forEach(id=>{const el=$(id);if(el)el.textContent=money(bal);});
   }
   function renderVipCards(){
     vipList.innerHTML='';
@@ -461,27 +467,38 @@
     showPage('task');
   }
   function renderTask(){
-    const n=currentVip,cfg=S.vip[n]||{price:'',rate:''};
+    const n=currentVip;
     const orders=S.orders.filter(o=>o.vip===n);
-    const done=orders.filter(o=>o.sent).length;
+    const progress=getTaskProgress(S,curEmail(),n);
+    const sentIds=new Set(progress.sent);
+    const done=orders.filter(o=>sentIds.has(o.id)).length;
     const has=orders.length>0;
+    const allDone=has&&done===orders.length;
     $('taskTitle').textContent='VIP '+n;
-    $('taskDescription').textContent='Thưởng minh họa: '+cfg.rate+' · '+(has?orders.length+' nhiệm vụ mẫu trong ngày':'Nhiệm vụ đang cập nhật');
+    $('taskDescription').textContent='Tiến độ mô phỏng · '+(has?orders.length+' đơn mẫu trong ngày':'Nhiệm vụ đang cập nhật');
     $('completed').textContent=pad(done);
     $('total').textContent=has?orders.length:'—';
     $('pending').textContent=has?pad(orders.length-done):'—';
+    $('sentCount').textContent=pad(done);
+    $('pendingCount').textContent=has?pad(orders.length-done):'—';
     $('orderCount').textContent=has?orders.length:'—';
-    $('taskSub').textContent=has?`VIP ${n} có tổng cộng ${orders.length} đơn hàng demo.`:`VIP ${n} chưa có đơn hàng.`;
+    $('taskDemoState').textContent=allDone?'Hoàn tất':progress.started?'Đang thực hiện':'Chưa bắt đầu';
+    $('startTaskBtn').disabled=!has||progress.started;
+    $('startTaskBtn').textContent=allDone?'ĐÃ HOÀN THÀNH DEMO':progress.started?'ĐANG THỰC HIỆN DEMO':'BẮT ĐẦU SĂN ĐƠN DEMO';
+    $('taskSub').textContent=has
+      ?(progress.started?`Đã gửi ${done}/${orders.length} đơn mẫu. Chọn GỬI ĐƠN để cập nhật tiến độ.`:'Nhấn nút bên trên để bắt đầu mô phỏng gửi đơn.')
+      :`VIP ${n} chưa có đơn mẫu.`;
     const list=$('orderList');
-    list.style.display=has?'block':'none';
+    list.style.display=has&&progress.started?'block':'none';
     list.innerHTML=orders.map(o=>{
       const prod=S.products.find(p=>p.id===o.productId);
       const img=o.image||(prod&&prod.image)||'';
+      const sent=sentIds.has(o.id);
       return `<div class="order-card">
         <div class="order-left">${img?`<img class="thumb" src="${img}" alt="">`:`<div class="thumb ph">📦</div>`}
           <div><strong>${esc(o.name)}</strong>
-          <small>${prod?'Sản phẩm: '+esc(prod.name)+' · ':''}${o.sent?'Trạng thái: Đã gửi':'Trạng thái: Chưa gửi'}</small></div></div>
-        <button class="send-order-btn" type="button" onclick="sendOrder(${o.id})" ${o.sent?'disabled':''}>${o.sent?'ĐÃ GỬI':'GỬI ĐƠN'}</button>
+          <small>${prod?'Sản phẩm: '+esc(prod.name)+' · ':''}${sent?'Trạng thái: Đã gửi demo':'Trạng thái: Chưa gửi'}</small></div></div>
+        <button class="send-order-btn" type="button" onclick="sendOrder(${o.id})" ${sent?'disabled':''}>${sent?'ĐÃ GỬI DEMO':'GỬI ĐƠN DEMO'}</button>
       </div>`;
     }).join('');
     const prods=S.products.filter(p=>p.vip===n);
@@ -489,18 +506,36 @@
     box.style.display=prods.length?'block':'none';
     $('productGrid').innerHTML=prods.map(p=>`<div class="prod-card">${p.image?`<img src="${p.image}" alt="">`:`<div class="ph-big">📦</div>`}<strong>${esc(p.name)}</strong><small>${money(p.price)}</small></div>`).join('');
   }
+  function startDemoTask(){
+    S=loadStore();
+    const progress=getTaskProgress(S,curEmail(),currentVip);
+    if(progress.started){renderTask();return;}
+    progress.started=true;
+    if(!saveStore(S)){
+      progress.started=false;
+      $('taskMessage').textContent='Không thể lưu tiến độ demo trong trình duyệt này.';
+      return;
+    }
+    $('taskMessage').textContent='Đã bắt đầu mô phỏng. Chọn GỬI ĐƠN DEMO để cập nhật tiến độ.';
+    renderTask();
+  }
   function sendOrder(orderId){
     S=loadStore();
     const order=S.orders.find(o=>o.id===orderId);
-    if(!order||order.sent){renderTask();return;}
-    order.sent=true;
-    saveStore(S);
+    const progress=getTaskProgress(S,curEmail(),currentVip);
+    if(!order||order.vip!==currentVip||!progress.started||progress.sent.includes(orderId)){renderTask();return;}
+    progress.sent.push(orderId);
+    if(!saveStore(S)){
+      progress.sent.pop();
+      $('taskMessage').textContent='Không thể lưu tiến độ demo trong trình duyệt này.';
+      return;
+    }
     renderTask();
     const orders=S.orders.filter(o=>o.vip===order.vip);
-    const done=orders.filter(o=>o.sent).length;
+    const done=orders.filter(o=>progress.sent.includes(o.id)).length;
     $('taskMessage').textContent=done===orders.length
-      ?`Bạn đã hoàn thành tất cả ${orders.length} đơn hàng demo!`
-      :`Đã gửi "${order.name}". Đã hoàn tất ${done}/${orders.length} đơn demo.`;
+      ?`Bạn đã hoàn thành tất cả ${orders.length} đơn demo! Không có đơn hàng thật nào được gửi.`
+      :`Đã gửi "${order.name}" trong bản demo. Tiến độ: ${done}/${orders.length}.`;
   }
   function demoMessage(message){
     $('taskMessage').textContent=message;
