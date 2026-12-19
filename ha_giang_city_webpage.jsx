@@ -416,7 +416,14 @@
   const v = vipData[level - 1];
 
   document.getElementById('taskTitle').textContent = v.name;
+const orderList = document.getElementById('orderList');
 
+if (level === 1) {
+  orderList.style.display = 'block';
+  renderVip1Orders();
+} else {
+  orderList.style.display = 'none';
+}
   document.getElementById('taskDescription').textContent =
     'Thưởng minh họa: ' + v.rate + ' · ' +
     (v.orders === null
@@ -679,6 +686,53 @@
 .send-order-btn:disabled {
   background: #999;
 }  
+.order-list {
+  margin: 16px;
+  background: #fff;
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: var(--shadow);
+}
+
+.order-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.order-card:last-child {
+  border-bottom: 0;
+}
+
+.order-card strong {
+  font-size: 13px;
+}
+
+.order-card small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.send-order-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--green);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.send-order-btn:disabled {
+  background: #aab3ad;
+  cursor: not-allowed;
+}
 </style>
 </head>
 <body>
@@ -802,17 +856,81 @@
   ];
   let demoRequests = [];
   let currentVip = 1;
+// Tạo 15 đơn hàng mẫu cho VIP 1
+const vip1Orders = Array.from({ length: 15 }, (_, i) => ({
+  id: i + 1,
+  sent: false
+}));
+
+// Hiển thị danh sách đơn hàng
+function renderVip1Orders() {
+  const list = document.getElementById('orderList');
+
+  list.innerHTML = vip1Orders.map(order => `
+    <div class="order-card">
+      <div>
+        <strong>Đơn hàng VIP 1 - #${String(order.id).padStart(2, '0')}</strong>
+        <small>${order.sent ? 'Trạng thái: Đã gửi' : 'Trạng thái: Chưa gửi'}</small>
+      </div>
+
+      <button
+        class="send-order-btn"
+        type="button"
+        onclick="sendVip1Order(${order.id})"
+        ${order.sent ? 'disabled' : ''}
+      >
+        ${order.sent ? 'ĐÃ GỬI' : 'GỬI ĐƠN'}
+      </button>
+    </div>
+  `).join('');
+
+  // Cập nhật số liệu
+  const completed = vip1Orders.filter(order => order.sent).length;
+  const remaining = 15 - completed;
+
+  document.getElementById('completed').textContent =
+    String(completed).padStart(2, '0');
+
+  document.getElementById('total').textContent = '15';
+  document.getElementById('pending').textContent =
+    String(remaining).padStart(2, '0');
+
+  document.getElementById('orderCount').textContent = '15';
+}
+
+// Xử lý khi bấm GỬI ĐƠN
+function sendVip1Order(orderId) {
+  const order = vip1Orders.find(item => item.id === orderId);
+
+  if (!order || order.sent) return;
+
+  order.sent = true;
+
+  renderVip1Orders();
+
+  const completed = vip1Orders.filter(item => item.sent).length;
+
+  document.getElementById('taskMessage').textContent =
+    completed === 15
+      ? 'Bạn đã hoàn thành tất cả 15 đơn hàng demo!'
+      : `Đã gửi đơn hàng #${orderId}. Đã hoàn tất ${completed}/15 đơn demo.`;
+}
   const money = n => Number(n).toLocaleString('vi-VN') + ' VNĐ';
 
   const vipList = document.getElementById('vipList');
   vipData.forEach((v,i)=>{
     const card=document.createElement('div');
     card.className='vip';
-    card.innerHTML=`<div class="vip-icon">🏅</div><div class="vip-info"><h3>${v.name}</h3><p>Mức hiển thị: ${v.price}</p><p>Thưởng minh họa: ${v.rate}</p><p>${v.orders===null?'Số nhiệm vụ đang cập nhật':v.orders+' nhiệm vụ mẫu'}</p></div><button class="vip-action" type="button">Xem demo ›</button>`;
-    card.addEventListener('click',()=>showTask(i+1));
-    vipList.appendChild(card);
-  });
+    card.innerHTML=<div class="content">
+  <div class="section-title">Danh sách 15 đơn hàng VIP 1</div>
+  <div class="muted">Bấm GỬI ĐƠN để hoàn tất từng đơn demo.</div>
+</div>
 
+<div class="order-list" id="orderList"></div>
+
+<div class="content">
+  <div class="message" id="taskMessage"></div>
+</div>
   function showPage(id){
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
     document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
