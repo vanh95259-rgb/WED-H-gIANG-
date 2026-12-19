@@ -621,7 +621,8 @@
         const name=type==='product'?order.productName:(product?.name||order.name);
         const date=sentAt?new Date(sentAt).toLocaleString('vi-VN'):'Thời gian chưa được lưu';
         const id=type==='product'?order.id:`VIP ${vip}`;
-        return `<div class="item"><div><strong>${esc(name)}</strong><small>${esc(id)} · Đã gửi đơn demo</small><small>${esc(date)}</small></div><span class="status">Đã gửi demo</span></div>`;
+        const orderStatus=type==='product'?order.status:'Đã gửi demo';
+        return `<div class="item"><div><strong>${esc(name)}</strong><small>${esc(id)} · ${esc(orderStatus)}</small><small>${esc(date)}</small></div><span class="status">${esc(orderStatus)}</span></div>`;
       }).join('')
       :'<p class="sub">Bạn chưa gửi đơn demo nào.</p>';
   }

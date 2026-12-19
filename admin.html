@@ -58,6 +58,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 /* Demo only: localStorage is shared only by pages on the same origin/browser.
    Never store real passwords, bank credentials, or authorize real payments here. */
 const DB_KEY='demoPlatformDB_v1';
+const CUSTOMER_STORE_KEY='vipDemoStoreV1';
 const seed={
  customers:[
   {id:'CUS1001',name:'Nguyễn Minh Anh',phone:'09xx xxx 128',vip:2,status:'Hoạt động',balance:7500000},
@@ -95,6 +96,14 @@ function money(n){return new Intl.NumberFormat('en-US',{style:'currency',currenc
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function log(action,detail){db.audit.unshift({date:new Date().toLocaleString('vi-VN'),user:currentUser?.name||'Demo',action,detail});db.audit=db.audit.slice(0,100);saveDB()}
 function status(s){let cls=/xác minh|Hoàn tất|Đã xử lý|Đã phản hồi|Hoạt động/i.test(s)?'green':/Từ chối|Khóa/i.test(s)?'red':'orange';return `<span class="pill ${cls}">${esc(s)}</span>`}
+function loadCustomerProductOrders(){
+ const raw=localStorage.getItem(CUSTOMER_STORE_KEY);
+ if(!raw)return {orders:[],error:''};
+ try{
+  const store=JSON.parse(raw);
+  return {orders:Array.isArray(store.customerOrders)?store.customerOrders:[],error:''};
+ }catch(error){return {orders:[],error:'Không đọc được dữ liệu đơn sản phẩm trong bộ nhớ trình duyệt.'}}
+}
 function go(page){currentPage=page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('sidebar').classList.remove('open');render()}
 function pageTitle(p){return ({dashboard:'Tổng quan',customers:'Quản lý khách hàng',deposits:'Yêu cầu nạp tiền',withdrawals:'Yêu cầu rút tiền',orders:'Quản lý đơn hàng',products:'Quản lý sản phẩm',vip:'Cấu hình VIP',support:'Hỗ trợ khách hàng',reports:'Báo cáo thống kê',audit:'Nhật ký thao tác',settings:'Quản trị & cài đặt'})[p]||'Quản trị'}
 function panel(title,body,extra=''){return `<section class="panel"><div class="panel-head"><h2>${title}</h2>${extra}</div>${body}</section>`}
@@ -116,7 +125,14 @@ function render(){
   c.innerHTML=`<div class="page-title"><div><h1>${title}</h1><p>Chỉ cập nhật trạng thái minh họa, không thực hiện chuyển tiền.</p></div></div>${panel(title,table(['Mã','Khách hàng','Số tiền','Thời gian','Trạng thái','Thao tác'],rows))}`;
  }else if(currentPage==='orders'){
   const rows=db.orders.map(x=>`<tr><td>${x.id}</td><td>${customerName(x.customerId)}</td><td>VIP ${x.vip}</td><td>${money(x.amount)}</td><td>${esc(x.date)}</td><td>${status(x.status)}</td><td><button class="btn gray small" onclick="setOrder('${x.id}')">Đổi trạng thái demo</button></td></tr>`).join('');
-  c.innerHTML=`<div class="page-title"><div><h1>Đơn hàng</h1><p>Theo dõi đơn mẫu và lịch sử trạng thái.</p></div></div>${panel('Danh sách đơn hàng',table(['Mã đơn','Khách hàng','Cấp','Giá trị demo','Ngày tạo','Trạng thái','Thao tác'],rows))}`;
+  const customerOrders=loadCustomerProductOrders();
+  const productRows=customerOrders.orders.map((x,index)=>`<tr><td>${esc(x.id)}</td><td>${esc(x.email)}</td><td>${esc(x.productName)}</td><td>${money(x.price)}</td><td>${esc(x.submittedAt?new Date(x.submittedAt).toLocaleString('vi-VN'):'')}</td><td>${status(x.status)}</td><td><select aria-label="Trạng thái đơn ${esc(x.id)}" data-customer-order-index="${index}" ${currentUser.role!=='admin'?'disabled':''}>${['Đã gửi demo','Đang xử lý demo','Hoàn tất demo','Đã hủy demo'].map(value=>`<option value="${value}" ${x.status===value?'selected':''}>${value}</option>`).join('')}</select></td></tr>`).join('');
+  const productOrderBody=customerOrders.error?`<div class="notice">${esc(customerOrders.error)}</div>`:customerOrders.orders.length?table(['Mã đơn','Tài khoản khách','Sản phẩm','Giá hiển thị','Thời gian gửi','Trạng thái','Cập nhật'],productRows):'<div class="empty">Chưa có đơn sản phẩm demo nào được gửi.</div>';
+  c.innerHTML=`<div class="page-title"><div><h1>Đơn hàng</h1><p>Theo dõi và cập nhật trạng thái đơn demo.</p></div></div>${panel('Đơn sản phẩm khách gửi',productOrderBody,`<span class="pill">${customerOrders.orders.length} đơn</span>`)}<div class="notice" style="margin-top:14px">Chỉ đọc được đơn lưu trong cùng trình duyệt và tên miền. Đây là dữ liệu demo, chưa đồng bộ với thiết bị khác hoặc xử lý đơn thật.</div>${panel('Đơn nhiệm vụ mẫu',table(['Mã đơn','Khách hàng','Cấp','Giá trị demo','Ngày tạo','Trạng thái','Thao tác'],rows))}`;
+  c.querySelectorAll('[data-customer-order-index]').forEach(select=>select.addEventListener('change',event=>{
+   const order=customerOrders.orders[Number(event.currentTarget.dataset.customerOrderIndex)];
+   if(order)setCustomerProductOrderStatus(order.id,event.currentTarget.value);
+  }));
  }else if(currentPage==='products'){
   const productCards=db.products.map(x=>`<article class="card" style="padding:12px">
     ${x.image?`<img src="${x.image}" alt="${esc(x.name)}" style="width:100%;height:160px;object-fit:contain;background:#f8fafc;border-radius:9px">`:`<div class="empty" style="height:160px;background:#f8fafc;border-radius:9px">Chưa có ảnh</div>`}
@@ -229,6 +245,22 @@ function customerName(id){return db.customers.find(x=>x.id===id)?.name||id}
 function filterRows(id,q){document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q.toLowerCase())?'':'none')}
 function setTransaction(key,id,next){if(currentUser.role!=='admin'&&next!=='Đã xác minh'){alert('Nhân viên không có quyền từ chối giao dịch trong bản demo.');return}const x=db[key].find(y=>y.id===id);if(!x)return;x.status=next;log('Cập nhật giao dịch',id+' → '+next);render()}
 function setOrder(id){const x=db.orders.find(y=>y.id===id);if(!x)return;x.status=x.status==='Đang xử lý'?'Hoàn tất':'Đang xử lý';log('Cập nhật đơn hàng',id+' → '+x.status);render()}
+function setCustomerProductOrderStatus(id,next){
+ if(currentUser?.role!=='admin'){alert('Chỉ Admin chính được cập nhật đơn sản phẩm demo.');render();return}
+ if(!['Đã gửi demo','Đang xử lý demo','Hoàn tất demo','Đã hủy demo'].includes(next)){alert('Trạng thái đơn không hợp lệ.');render();return}
+ const raw=localStorage.getItem(CUSTOMER_STORE_KEY);
+ if(!raw){alert('Không tìm thấy đơn trong bộ nhớ trình duyệt này.');render();return}
+ let store;
+ try{store=JSON.parse(raw)}catch(error){alert('Không đọc được dữ liệu đơn sản phẩm.');render();return}
+ const order=Array.isArray(store.customerOrders)?store.customerOrders.find(item=>item.id===id):null;
+ if(!order){alert('Không tìm thấy đơn sản phẩm demo.');render();return}
+ const previousStatus=order.status;
+ order.status=next;
+ try{localStorage.setItem(CUSTOMER_STORE_KEY,JSON.stringify(store))}
+ catch(error){order.status=previousStatus;alert('Không lưu được trạng thái đơn trong trình duyệt.');render();return}
+ log('Cập nhật đơn sản phẩm demo',id+' → '+next);
+ render();
+}
 function replySupport(id){const x=db.support.find(y=>y.id===id);if(x){x.status='Đã phản hồi';log('Phản hồi hỗ trợ',id);render()}}
 function editCustomer(id){const x=db.customers.find(y=>y.id===id);const v=prompt('Nhập cấp VIP (1–6):',x.vip);if(v===null)return;const n=Number(v);if(!Number.isInteger(n)||n<1||n>6){alert('Cấp VIP không hợp lệ');return}x.vip=n;log('Cập nhật khách hàng',id+' → VIP '+n);render()}
 function addCustomer(){const name=prompt('Tên khách hàng demo:');if(!name)return;const id='CUS'+Date.now().toString().slice(-6);db.customers.push({id,name,phone:'Chưa cập nhật',vip:1,status:'Chờ xác minh',balance:0});log('Tạo khách hàng mẫu',id);render()}
@@ -240,6 +272,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='productImageF
 document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
 saveDB();
+window.addEventListener('storage',event=>{if(event.key===CUSTOMER_STORE_KEY&&currentPage==='orders')render()});
 </script>
 </body>
 </html>
