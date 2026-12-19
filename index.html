@@ -286,6 +286,7 @@
       <button class="profile-link" onclick="demoMessage('Mã giới thiệu mẫu: DEMO-0001')"><span>🔑</span>Mã giới thiệu demo</button>
       <button class="profile-link" onclick="demoMessage('Đây là bản demo độc lập, chưa có hỗ trợ trực tuyến.')"><span>☎️</span>Trợ giúp</button>
     </div>
+    <div class="panel"><div class="section-title">Đơn hàng của tôi</div><div id="profileOrderHistory"><p class="sub">Bạn chưa gửi đơn demo nào.</p></div></div>
     <div class="content"><div class="notice">Tài khoản chỉ dùng để minh họa trên trình duyệt hiện tại; chưa có máy chủ xác thực.</div><button class="logout-btn" type="button" onclick="logoutDemo()">ĐĂNG XUẤT</button></div>
   </section>
 
@@ -525,17 +526,41 @@
     const progress=getTaskProgress(S,curEmail(),currentVip);
     if(!order||order.vip!==currentVip||!progress.started||progress.sent.includes(orderId)){renderTask();return;}
     progress.sent.push(orderId);
+    progress.sentAt=progress.sentAt||{};
+    progress.sentAt[orderId]=new Date().toISOString();
     if(!saveStore(S)){
       progress.sent.pop();
+      delete progress.sentAt[orderId];
       $('taskMessage').textContent='Không thể lưu tiến độ demo trong trình duyệt này.';
       return;
     }
     renderTask();
+    renderProfileOrders();
     const orders=S.orders.filter(o=>o.vip===order.vip);
     const done=orders.filter(o=>progress.sent.includes(o.id)).length;
     $('taskMessage').textContent=done===orders.length
       ?`Bạn đã hoàn thành tất cả ${orders.length} đơn demo! Không có đơn hàng thật nào được gửi.`
       :`Đã gửi "${order.name}" trong bản demo. Tiến độ: ${done}/${orders.length}.`;
+  }
+  function renderProfileOrders(){
+    const email=curEmail();
+    const entries=[];
+    for(let vip=1;vip<=6;vip++){
+      const progress=getTaskProgress(S,email,vip);
+      for(const id of progress.sent){
+        const order=S.orders.find(item=>item.id===id&&item.vip===vip);
+        if(order)entries.push({order,vip,sentAt:progress.sentAt?.[id]||''});
+      }
+    }
+    entries.sort((a,b)=>b.sentAt.localeCompare(a.sentAt));
+    $('profileOrderHistory').innerHTML=entries.length
+      ?entries.map(({order,vip,sentAt})=>{
+        const product=S.products.find(item=>item.id===order.productId);
+        const name=product?.name||order.name;
+        const date=sentAt?new Date(sentAt).toLocaleString('vi-VN'):'Thời gian chưa được lưu';
+        return `<div class="item"><div><strong>${esc(name)}</strong><small>VIP ${vip} · Đã gửi đơn demo</small><small>${esc(date)}</small></div><span class="status">Đã gửi demo</span></div>`;
+      }).join('')
+      :'<p class="sub">Bạn chưa gửi đơn demo nào.</p>';
   }
   function demoMessage(message){
     $('taskMessage').textContent=message;
@@ -579,7 +604,7 @@
       :'<p class="sub">Chưa có yêu cầu demo nào.</p>';
   }
 
-  function renderAll(){renderBalances();renderVipCards();renderHistory();renderTask();}
+  function renderAll(){renderBalances();renderVipCards();renderHistory();renderTask();renderProfileOrders();}
   // Khi admin.html (cùng trình duyệt) đổi dữ liệu, trang này tự cập nhật
   window.addEventListener('storage',e=>{if(e.key===STORE_KEY){S=loadStore();renderAll();}});
   renderAll();
